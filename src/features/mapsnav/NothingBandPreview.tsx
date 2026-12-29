@@ -30,7 +30,7 @@ const OLED = {
   badgeBlue: '#1E88E5',
 } as const;
 
-/** Band 10 OLED notification preview matching Nothing 7x7 Dot-Matrix, Minimal, Block, or ASCII style. */
+/** Band 10 OLED notification preview matching Nothing 5x5 Solid Dot-Matrix, Minimal, Block, or ASCII style. */
 export function NothingBandPreview({
   direction,
   style,
@@ -70,13 +70,13 @@ export function NothingBandPreview({
               {data.heroTitle}
             </Text>
             <View style={styles.matrixFrame}>
-              <View style={styles.grid7}>
+              <View style={styles.grid5}>
                 {data.matrix.map((row, r) => (
-                  <View key={r} style={styles.row7}>
+                  <View key={r} style={styles.row5}>
                     {row.split('').map((cell, c) => (
                       <View
                         key={c}
-                        style={[styles.dot7, cell === '#' ? styles.dotLit : cell === '!' ? styles.dotRed : styles.dotDim]}
+                        style={[styles.dot5, cell === '#' ? styles.dotLit : cell === '!' ? styles.dotRed : styles.dotDim]}
                       />
                     ))}
                   </View>
@@ -167,10 +167,10 @@ const styles = StyleSheet.create({
   bandClock: { color: OLED.muted, fontFamily: monoFont, fontSize: 10 },
   matrixSection: { alignItems: 'center', gap: 8 },
   matrixDistance: { color: OLED.lit, fontFamily: monoFont, fontSize: 20, fontWeight: '700', letterSpacing: 1 },
-  matrixFrame: { backgroundColor: OLED.matrixBg, borderRadius: 12, borderWidth: 1, borderColor: OLED.matrixBorder, padding: 9 },
-  grid7: { gap: 5 },
-  row7: { flexDirection: 'row', gap: 5 },
-  dot7: { width: 11, height: 11, borderRadius: 999 },
+  matrixFrame: { backgroundColor: OLED.matrixBg, borderRadius: 14, borderWidth: 1, borderColor: OLED.matrixBorder, padding: 11 },
+  grid5: { gap: 6 },
+  row5: { flexDirection: 'row', gap: 6 },
+  dot5: { width: 15, height: 15, borderRadius: 999 },
   minimalHero: { minHeight: 144, alignItems: 'center', justifyContent: 'center', gap: 14 },
   heroTitle: { color: OLED.lit, fontFamily: monoFont, fontSize: 24, fontWeight: '700', letterSpacing: 0.8 },
   minimalAction: { color: OLED.action, fontFamily: monoFont, fontSize: 13, fontWeight: '700', letterSpacing: 1.2 },

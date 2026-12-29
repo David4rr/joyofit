@@ -85,6 +85,10 @@ internal class WearSettings(context: Context) {
     get() = prefs.getBoolean(KEY_NOTIFICATIONS, false)
     set(value) = prefs.edit().putBoolean(KEY_NOTIFICATIONS, value).apply()
 
+  /** Watch-side BLE `02/04` notification switch must stay ON whenever general notifications or Maps Nav is enabled. */
+  val watchNotificationsActive: Boolean
+    get() = notificationsEnabled || mapsNavConfig.enabled
+
   /** Google Maps turn-by-turn notification relay for Huawei Bands and Watches (off by default). */
   var mapsNavConfig: MapsNavConfig
     get() = MapsNavConfig(

@@ -975,8 +975,8 @@
   "mapsNav": {
     "title": "Google Maps navigation",
     "rowTitle": "Google Maps navigation",
-    "rowSubtitle": "Nothing 7×7 dot-matrix turn notifications + vibration for Huawei Bands",
-    "intro": "Reads active Google Maps navigation notifications and sends symmetric 7×7 Nothing dot-matrix turn arrows, distance, and street names straight to your Band as auto-opening notifications + vibration over Bluetooth — no Huawei Health and no watch GPS required.",
+    "rowSubtitle": "Nothing 5×5 dot-matrix turn notifications + vibration for Huawei Bands",
+    "intro": "Reads active Google Maps navigation notifications and sends compact, symmetric 5×5 Nothing dot-matrix turn arrows, distance, and street names straight to your Band as auto-opening notifications + vibration over Bluetooth — no Huawei Health and no watch GPS required.",
     "enable": "Relay Google Maps turns",
     "enableHint": "Works even when ordinary chat notifications are switched off",
     "previewTitle": "Band 10 preview & test",
@@ -1010,7 +1010,7 @@
     "connectFirst": "Connect your Band first to test how the cue looks on your wrist.",
     "needsNewerBuild": "Google Maps navigation relay needs a newer Android build of JoyoFit.",
     "iosUnavailable": "iOS does not let apps read Google Maps notifications from another app, so this feature is Android only.",
-    "details": "Nothing style renders a symmetric 7×7 circular dot-matrix arrow (●/○) directly inside the Band 10 notification card without replacing your watch face. Minimal style offers a single-line header (← 200 M) with a 7-dot proximity bar. Each turn sends with a fresh key first and clears the prior cue afterwards (02/06) so Band 10 opens the full card without tapping. Everything stays on your phone."
+    "details": "Nothing style renders a compact 5×5 solid circular dot-matrix arrow (●/○) that fits Band 10's notification card without wrapping. Minimal style offers a single-line header (← 200 M) with a 7-dot proximity bar. Each turn sends as a clean fresh alert (without mid-trip remove packets interrupting vibration) so Band 10 vibrates and opens the full card reliably while worn with Wake screen on and DND off. Alerts clear automatically when navigation ends."
   },
   "quickReplies": {
     "title": "Quick replies",

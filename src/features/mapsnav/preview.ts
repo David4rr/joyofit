@@ -13,18 +13,18 @@ export const MAPS_NAV_DIRECTIONS: readonly MapsNavDirection[] = [
 ] as const;
 
 /**
- * 7x7 proportional Nothing Dot-Matrix arrows mirrored 1:1 from `MapsNavPatterns.NOTHING`.
+ * 5x5 bold solid Nothing Dot-Matrix arrows mirrored 1:1 from `MapsNavPatterns.NOTHING`.
  * `#` = lit LED dot (`●` on Band 10), `!` = Nothing red accent dot in preview (`●` on Band 10), `.` = off dot (`○`).
  */
 export const NOTHING_MATRIX: Record<MapsNavDirection, readonly string[]> = {
-  straight: ['...!...', '..###..', '.##.##.', '##.#.##', '...#...', '...#...', '...#...'],
-  left: ['...#...', '..##...', '.##....', '!######', '.##....', '..##...', '...#...'],
-  right: ['...#...', '...##..', '....##.', '######!', '....##.', '...##..', '...#...'],
-  slight_left: ['!###...', '##.....', '#.#....', '#..#...', '....#..', '.....#.', '......#'],
-  slight_right: ['...###!', '.....##', '....#.#', '...#..#', '..#....', '.#.....', '#......'],
-  u_turn: ['.####..', '#....#.', '#....#.', '#....#.', '#...###', '#....!.', '#......'],
-  roundabout: ['..###..', '.#...#.', '#..!..#', '.#...#.', '..###..', '...#...', '...#...'],
-  arrive: ['..###..', '.#####.', '##.!.##', '.#####.', '..###..', '...#...', '..###..'],
+  straight: ['..!..', '.###.', '#####', '..#..', '..#..'],
+  left: ['..#..', '.##..', '!####', '.##..', '..#..'],
+  right: ['..#..', '..##.', '####!', '..##.', '..#..'],
+  slight_left: ['!##..', '###..', '####.', '..###', '...##'],
+  slight_right: ['..##!', '..###', '.####', '###..', '##...'],
+  u_turn: ['.###.', '#...#', '#.###', '#..!.', '#....'],
+  roundabout: ['.###.', '#...#', '#.#.#', '.###.', '..#..'],
+  arrive: ['.#!!!', '.#!!!', '.#...', '.#...', '###..'],
 };
 
 const SINGLE_GLYPH: Record<MapsNavDirection, string> = {
@@ -43,11 +43,11 @@ export const BLOCK_MATRIX: Record<MapsNavDirection, readonly string[]> = {
   straight: ['·  ▲  ', '· ███ ', '·█████', '·  █  ', '·  █  '],
   left: ['·  █  ', '· ██  ', '·◀████', '· ██  ', '·  █  '],
   right: ['·  █  ', '·  ██ ', '·████▶', '·  ██ ', '·  █  '],
-  slight_left: ['·███  ', '·███  ', '·█ ██ ', '·  ██ ', '·   ██'],
-  slight_right: ['·  ███', '·  ███', '· ██ █', '· ██  ', '·██   '],
+  slight_left: ['·███  ', '·███  ', '·████ ', '·  ███', '·   ██'],
+  slight_right: ['·  ███', '·  ███', '· ████', '·███  ', '·██   '],
   u_turn: ['· ███ ', '·█   █', '·█ ███', '·█  ▼ ', '·█    '],
   roundabout: ['· ███ ', '·█   █', '·█ █ █', '· ███ ', '·  █  '],
-  arrive: ['· ███ ', '· ███ ', '· █   ', '· █   ', '·███  '],
+  arrive: ['· ████', '· ████', '· █   ', '· █   ', '·███  '],
 };
 
 const ASCII_GLYPH: Record<MapsNavDirection, string> = {

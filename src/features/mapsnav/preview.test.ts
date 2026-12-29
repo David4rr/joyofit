@@ -10,24 +10,24 @@ import {
 import type { MapsNavStyle } from '@/wear';
 
 describe('mapsnav preview', () => {
-  it('defines strict 7x7 proportional Nothing dot-matrix arrows without bulky bottoms', () => {
+  it('defines strict 5x5 solid proportional Nothing dot-matrix arrows without bulky bottoms', () => {
     for (const dir of MAPS_NAV_DIRECTIONS) {
       const rows = NOTHING_MATRIX[dir];
-      expect(rows.length).toBe(7);
+      expect(rows.length).toBe(5);
       for (const row of rows) {
-        expect(row.length).toBe(7);
+        expect(row.length).toBe(5);
         expect(/^[#!.]+$/.test(row)).toBe(true);
       }
     }
     // Left and right are vertically symmetric and horizontal mirrors.
-    for (let r = 0; r < 7; r += 1) {
-      expect(NOTHING_MATRIX.left[r]).toBe(NOTHING_MATRIX.left[6 - r]);
+    for (let r = 0; r < 5; r += 1) {
+      expect(NOTHING_MATRIX.left[r]).toBe(NOTHING_MATRIX.left[4 - r]);
       expect(NOTHING_MATRIX.left[r].split('').reverse().join('')).toBe(NOTHING_MATRIX.right[r]);
     }
     // Slight left and slight right are diagonal-symmetric and horizontal mirrors.
-    for (let r = 0; r < 7; r += 1) {
+    for (let r = 0; r < 5; r += 1) {
       expect(NOTHING_MATRIX.slight_left[r].split('').reverse().join('')).toBe(NOTHING_MATRIX.slight_right[r]);
-      for (let c = 0; c < 7; c += 1) {
+      for (let c = 0; c < 5; c += 1) {
         expect(NOTHING_MATRIX.slight_left[r][c]).toBe(NOTHING_MATRIX.slight_left[c][r]);
       }
     }
@@ -61,7 +61,7 @@ describe('mapsnav preview', () => {
     expect(proximityBar(-5, 'left')).toBeNull();
   });
 
-  it('builds localized Nothing 7x7, Minimal, Block, and ASCII notification previews for every maneuver', () => {
+  it('builds localized Nothing 5x5, Minimal, Block, and ASCII notification previews for every maneuver', () => {
     const styles: MapsNavStyle[] = ['nothing', 'compact', 'block', 'ascii'];
     for (const style of styles) {
       for (const dir of MAPS_NAV_DIRECTIONS) {
@@ -71,7 +71,7 @@ describe('mapsnav preview', () => {
         expect(enPreview.road).toBe('Sudirman St');
 
         if (style === 'nothing') {
-          expect(idPreview.matrix?.length).toBe(7);
+          expect(idPreview.matrix?.length).toBe(5);
           expect(idPreview.progressBar).toBeNull();
         } else if (style === 'compact') {
           expect(idPreview.progressBar?.length).toBe(7);

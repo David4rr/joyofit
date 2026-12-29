@@ -15,12 +15,12 @@ class MapsNavFormatterTest {
   fun resetCaps() = DeviceCaps.reset()
 
   @Test
-  fun nothingDotMatrixIsStrict7x7SymmetricAndProportionalForEveryDirection() {
+  fun nothingDotMatrixIsStrict5x5SolidSymmetricAndProportionalForEveryDirection() {
     for (dir in MapsDirection.entries) {
       val rows = MapsNavPatterns.NOTHING.getValue(dir)
-      assertEquals("Nothing matrix must have 7 rows for $dir", 7, rows.size)
+      assertEquals("Nothing matrix must have 5 rows for $dir", 5, rows.size)
       for (row in rows) {
-        assertEquals("Nothing row must have 7 columns for $dir", 7, row.length)
+        assertEquals("Nothing row must have 5 columns for $dir", 5, row.length)
         assertTrue("Nothing row must only use '#', '!', '.' for $dir: '$row'", row.all { it == '#' || it == '!' || it == '.' })
       }
 
@@ -33,9 +33,9 @@ class MapsNavFormatterTest {
       )
       val formatted = MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id")
       val lines = formatted.body.lines()
-      assertEquals("Expected 7 matrix rows + road line for $dir", 8, lines.size)
-      for (row in lines.take(7)) {
-        assertEquals("Rendered dot row must be 7 dots wide for $dir", 7, row.length)
+      assertEquals("Expected 5 matrix rows + road line for $dir", 6, lines.size)
+      for (row in lines.take(5)) {
+        assertEquals("Rendered dot row must be 5 dots wide for $dir", 5, row.length)
         assertTrue("Rendered dot row must only use ● and ○", row.all { it == '●' || it == '○' })
       }
       assertEquals("Jl. Sudirman", lines.last())
@@ -44,17 +44,17 @@ class MapsNavFormatterTest {
     // Left and right arrows are vertically symmetric (zero bulky bottom stem) and horizontal mirrors.
     val left = MapsNavPatterns.NOTHING.getValue(MapsDirection.LEFT)
     val right = MapsNavPatterns.NOTHING.getValue(MapsDirection.RIGHT)
-    for (r in 0 until 7) {
-      assertEquals("LEFT must be vertically symmetric", left[r], left[6 - r])
+    for (r in 0 until 5) {
+      assertEquals("LEFT must be vertically symmetric", left[r], left[4 - r])
       assertEquals("RIGHT must mirror LEFT horizontally", left[r].reversed(), right[r])
     }
 
     // Slight left and slight right are exact diagonal-symmetric arrows and horizontal mirrors.
     val sLeft = MapsNavPatterns.NOTHING.getValue(MapsDirection.SLIGHT_LEFT)
     val sRight = MapsNavPatterns.NOTHING.getValue(MapsDirection.SLIGHT_RIGHT)
-    for (r in 0 until 7) {
+    for (r in 0 until 5) {
       assertEquals("SLIGHT_RIGHT must mirror SLIGHT_LEFT", sLeft[r].reversed(), sRight[r])
-      for (c in 0 until 7) {
+      for (c in 0 until 5) {
         assertEquals("SLIGHT_LEFT must be symmetric across diagonal ($r,$c)", sLeft[r][c], sLeft[c][r])
       }
     }
@@ -115,8 +115,8 @@ class MapsNavFormatterTest {
 
     val params = HuaweiPacket.ParamsProvider().also { it.setSecretKey(ByteArray(16)) }
     val state = HuaweiNotificationState(2)
-    val first = WatchNotification(1, "", MapsNavRelay.GOOGLE_MAPS_PACKAGE, "Maps", "200 M · BELOK KIRI", "○○○●○○○", null, null, 1000L, false)
-    val second = WatchNotification(2, "", MapsNavRelay.GOOGLE_MAPS_PACKAGE, "Maps", "50 M · BELOK KIRI", "○○○●○○○", null, null, 2000L, false)
+    val first = WatchNotification(1, "", MapsNavRelay.GOOGLE_MAPS_PACKAGE, "Maps", "200 M · BELOK KIRI", "○○●○○", null, null, 1000L, false)
+    val second = WatchNotification(2, "", MapsNavRelay.GOOGLE_MAPS_PACKAGE, "Maps", "50 M · BELOK KIRI", "○○●○○", null, null, 2000L, false)
 
     val p1 = NotificationPackets.build(params, state, first, 1)
     val p2 = NotificationPackets.build(params, state, second, 2)
@@ -165,17 +165,17 @@ class MapsNavFormatterTest {
   fun clipsRoadBeforeDotMatrixUnderTightContentLengthBudgets() {
     val nav = ParsedMapsNav(MapsDirection.LEFT, "200 m", 200, "Jl. Jenderal Sudirman Kavling 52-53")
 
-    // 7x7 dot matrix = 7*7 + 6 newlines = 55 chars. contentLength = 80 -> budget = 67 -> 11 chars left for road.
-    val tight = MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id", contentLength = 80)
-    assertTrue("Body length ${tight.body.length} exceeded budget 67", tight.body.length <= 67)
+    // 5x5 dot matrix = 5*5 + 4 newlines = 29 chars. contentLength = 54 -> budget = 41 -> 11 chars left for road.
+    val tight = MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id", contentLength = 54)
+    assertTrue("Body length ${tight.body.length} exceeded budget 41", tight.body.length <= 41)
     val tightLines = tight.body.lines()
-    assertEquals(8, tightLines.size)
-    assertTrue(tightLines.take(7).all { it.length == 7 })
+    assertEquals(6, tightLines.size)
+    assertTrue(tightLines.take(5).all { it.length == 5 })
     assertTrue(tightLines.last().endsWith("…"))
 
-    // contentLength = 70 -> budget = 57 -> roadBudget = 1 -> drops road cleanly while keeping all 7 dot rows intact.
-    val matrixOnly = MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id", contentLength = 70)
-    assertEquals(7, matrixOnly.body.lines().size)
+    // contentLength = 44 -> budget = 31 -> roadBudget = 1 -> drops road cleanly while keeping all 5 dot rows intact.
+    val matrixOnly = MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id", contentLength = 44)
+    assertEquals(5, matrixOnly.body.lines().size)
     assertFalse(matrixOnly.body.contains("Sudirman"))
   }
 

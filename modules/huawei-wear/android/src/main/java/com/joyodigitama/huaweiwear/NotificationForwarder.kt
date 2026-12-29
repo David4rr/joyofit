@@ -41,8 +41,8 @@ internal class NotificationForwarder(
 
   /** Notification key -> hash of what was last sent for it; identical reposts are dropped. */
   private val lastSent = HashMap<String, Int>()
-  /** Last Google Maps turn-by-turn alert sent to the band, so it can be replaced/cleared cleanly. */
-  private var lastNavSpec: WatchNotification? = null
+  /** Google Maps turn-by-turn alerts sent during the active trip, cleared only when navigation ends. */
+  private val activeNavSpecs = ArrayDeque<WatchNotification>()
   private var nextId = 1
   private var msgId: Short = 0
 
@@ -120,16 +120,13 @@ internal class NotificationForwarder(
   /**
    * Sends a Google Maps turn-by-turn alert directly over BLE `02/01`.
    * Uses a fresh unique notification key (`""` -> per-id key) and `category = null` (matching
-   * `sendAlert` and ordinary chat popups), and sends the new alert BEFORE removing the prior cue
-   * via `02/06` so Band 10 immediately wakes, vibrates, and opens the full notification card
-   * without any dismiss animation swallowing the popup.
+   * `sendAlert` and ordinary chat popups), and deliberately avoids sending `02/06` right next to
+   * `02/01` so HarmonyOS Band 10 never cancels vibration or collapses the active popup card.
+   * Tracked trip alerts are swept cleanly when navigation ends via [clearNavigationAlert].
    */
   suspend fun sendNavigationAlert(title: String, body: String): Boolean {
-    val previous: WatchNotification?
-    val spec: WatchNotification
-    synchronized(lock) {
-      previous = lastNavSpec
-      spec = WatchNotification(
+    val spec = synchronized(lock) {
+      WatchNotification(
         id = nextId++,
         key = "",
         sourceAppId = MapsNavRelay.GOOGLE_MAPS_PACKAGE,
@@ -144,20 +141,22 @@ internal class NotificationForwarder(
     }
     val ok = send(spec)
     if (ok) {
-      synchronized(lock) { lastNavSpec = spec }
-      if (previous != null) remove(previous)
+      synchronized(lock) {
+        if (activeNavSpecs.size >= MAX_NAV_TRACKED) activeNavSpecs.removeFirst()
+        activeNavSpecs.addLast(spec)
+      }
     }
     return ok
   }
 
-  /** Removes the active Google Maps turn alert on the watch when navigation ends. */
+  /** Removes tracked Google Maps turn alerts on the watch once navigation ends or is disabled. */
   suspend fun clearNavigationAlert() {
-    val previous = synchronized(lock) {
-      val existing = lastNavSpec
-      lastNavSpec = null
-      existing
-    } ?: return
-    remove(previous)
+    val pending = synchronized(lock) {
+      val copy = activeNavSpecs.toList()
+      activeNavSpecs.clear()
+      copy
+    }
+    for (spec in pending) remove(spec)
   }
 
   /**
@@ -237,7 +236,7 @@ internal class NotificationForwarder(
       LinkState.DISCONNECTED -> {
         detach()
         actionCache.clear()
-        synchronized(lock) { lastNavSpec = null }
+        synchronized(lock) { activeNavSpecs.clear() }
       }
       else -> Unit
     }
@@ -361,6 +360,7 @@ internal class NotificationForwarder(
 
   private companion object {
     const val MAX_TRACKED = 256
+    const val MAX_NAV_TRACKED = 12
 
     /** `Notification.EXTRA_BUILDER_APPLICATION_INFO`, hidden constant. */
     const val EXTRA_BUILDER_APPLICATION_INFO = "android.appInfo"

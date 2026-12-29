@@ -7,7 +7,7 @@ import java.util.Locale
  *
  * Default style is `NOTHING`:
  * - Title: uppercase distance + maneuver (`200 M · BELOK KIRI`, `TIBA · TUJUAN`)
- * - Body: proportional 7x7 Nothing circular dot-matrix arrow (`●`/`○`, zero spaces) + street name.
+ * - Body: compact proportional 5x5 solid Nothing dot-matrix arrow (`●`/`○`, zero spaces) + street name.
  * `COMPACT` offers the single-line minimal card (`← 200 M`, maneuver label, 7-dot proximity bar, street).
  */
 internal object MapsNavFormatter {

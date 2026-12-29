@@ -959,8 +959,8 @@
   "mapsNav": {
     "title": "Navigasi Google Maps",
     "rowTitle": "Navigasi Google Maps",
-    "rowSubtitle": "Petunjuk belok dot-matrix Nothing 7×7 khusus notifikasi + getar di Huawei Band",
-    "intro": "Membaca notifikasi navigasi aktif dari Google Maps lalu mengirim panah dot-matrix Nothing 7×7 yang simetris, jarak, dan nama jalan langsung sebagai notifikasi + getar ke Band lewat Bluetooth — tanpa Huawei Health dan tanpa GPS di Band.",
+    "rowSubtitle": "Petunjuk belok dot-matrix Nothing 5×5 khusus notifikasi + getar di Huawei Band",
+    "intro": "Membaca notifikasi navigasi aktif dari Google Maps lalu mengirim panah dot-matrix Nothing 5×5 yang ringkas dan simetris, jarak, serta nama jalan langsung sebagai notifikasi + getar ke Band lewat Bluetooth — tanpa Huawei Health dan tanpa GPS di Band.",
     "enable": "Teruskan petunjuk Google Maps",
     "enableHint": "Tetap jalan walau notifikasi chat biasa dimatikan",
     "previewTitle": "Pratinjau & tes Band 10",
@@ -994,7 +994,7 @@
     "connectFirst": "Sambungkan Band dulu untuk mengetes tampilan langsung di pergelangan tangan.",
     "needsNewerBuild": "Fitur navigasi Google Maps membutuhkan build Android JoyoFit yang lebih baru.",
     "iosUnavailable": "iOS tidak mengizinkan aplikasi membaca notifikasi Google Maps dari aplikasi lain, jadi fitur ini hanya tersedia di Android.",
-    "details": "Gaya Nothing mengirim panah dot-matrix 7×7 (●/○) simetris langsung di kartu notifikasi Band 10 tanpa mengubah tampilan jam. Pilihan Minimal menyediakan format 1 baris (← 200 M + bar 7-titik). Setiap petunjuk dikirim dengan key baru lebih dulu lalu menghapus kartu lama (02/06) agar Band 10 langsung membuka notifikasi penuh tanpa perlu tap. Semua proses berjalan lokal di ponsel."
+    "details": "Gaya Nothing mengirim panah dot-matrix padat 5×5 (●/○) yang pas di layar Band 10 tanpa terpotong. Pilihan Minimal menyediakan format 1 baris (← 200 M + bar 7-titik). Setiap petunjuk dikirim sebagai notifikasi baru (tanpa paket hapus yang memotong getaran) agar Band 10 selalu bergetar dan langsung membuka kartu penuh selama Band dipakai di pergelangan tangan, Nyalakan layar aktif, dan mode Jangan Ganggu mati. Kartu otomatis dibersihkan saat navigasi selesai."
   },
   "quickReplies": {
     "title": "Balasan cepat",

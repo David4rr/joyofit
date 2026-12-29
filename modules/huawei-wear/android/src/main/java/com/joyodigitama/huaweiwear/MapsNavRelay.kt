@@ -126,7 +126,18 @@ internal class MapsNavRelay(
       ?: throw WearException(ErrorCodes.INVALID_ARGUMENT, "Unknown maps nav style '$styleWire'")
     val cadence = MapsNavCadence.fromWire(cadenceWire)
       ?: throw WearException(ErrorCodes.INVALID_ARGUMENT, "Unknown maps nav cadence '$cadenceWire'")
+    val prevWatchActive = settings.watchNotificationsActive
     settings.mapsNavConfig = MapsNavConfig(enabled = enabled, style = style, cadence = cadence)
+    val nextWatchActive = settings.watchNotificationsActive
+    if (nextWatchActive != prevWatchActive) {
+      val session = link.handle()?.session
+      if (session != null) {
+        scope.launch {
+          runCatching { ProfileSender.sendNotificationSwitch(session, events, nextWatchActive) }
+            .onFailure { events.log(LogDirection.ERROR, null, null, null, "MapsNav: NotificationState not sent: ${it.message}") }
+        }
+      }
+    }
     if (!enabled) {
       synchronized(lock) {
         gate.reset()
@@ -139,6 +150,12 @@ internal class MapsNavRelay(
   suspend fun sendTestAlert(directionWire: String): Boolean {
     val direction = MapsDirection.fromWire(directionWire)
       ?: throw WearException(ErrorCodes.INVALID_ARGUMENT, "Unknown maps nav direction '$directionWire'")
+    // Ensure the watch-side 02/04 notification switch is ON so Band 10 vibrates & opens the test card.
+    if (!settings.watchNotificationsActive) {
+      link.handle()?.session?.let { session ->
+        runCatching { ProfileSender.sendNotificationSwitch(session, events, true) }
+      }
+    }
     val cfg = settings.mapsNavConfig
     val lang = activeLanguageTag()
     val isIndonesian = lang.lowercase(Locale.ROOT).startsWith("id") || lang.lowercase(Locale.ROOT).startsWith("in")

@@ -492,12 +492,12 @@ internal class WearRuntime private constructor(context: Context) {
     settings.morningSummaryEnabled = enabled
   }
 
-  /** Stores the switch and, when the watch is connected, mirrors it to the watch (GB SetNotificationRequest). */
+  /** Stores the switch and, when the watch is connected, mirrors the effective notification switch to the watch (02/04). */
   suspend fun setNotificationsEnabled(enabled: Boolean) {
     settings.notificationsEnabled = enabled
     val handle = link.handle() ?: return
     try {
-      ProfileSender.sendNotificationSwitch(handle.session, events, enabled)
+      ProfileSender.sendNotificationSwitch(handle.session, events, settings.watchNotificationsActive)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {

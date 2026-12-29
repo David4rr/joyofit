@@ -510,7 +510,7 @@ internal class WearLink(
         bondedName = bondedName(connection.device),
         protocolVersion = authenticator.protocolVersion,
         profile = settings.profile,
-        notificationsEnabled = settings.notificationsEnabled,
+        notificationsEnabled = settings.watchNotificationsActive,
         healthSensors = settings.healthSensors,
         pinnedLanguage = settings.watchLanguage,
         phoneLocale = LanguageSender.phoneLocale(appContext),

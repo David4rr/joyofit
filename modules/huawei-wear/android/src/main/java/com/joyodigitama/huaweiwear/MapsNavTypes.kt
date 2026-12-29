@@ -18,7 +18,7 @@ internal enum class MapsDirection(val wire: String) {
 
 /** Visual presentation style rendered inside the `02/01` BLE notification payload. */
 internal enum class MapsNavStyle(val wire: String) {
-  /** Proportional 7x7 Nothing circular dot-matrix arrow (●/○) + distance title and road name. */
+  /** Compact proportional 5x5 solid Nothing dot-matrix arrow (●/○) + distance title and road name. */
   NOTHING("nothing"),
   /** High-contrast 5x5 Unicode block arrow (█▲▼◀▶) anchored on the left with `·`. */
   BLOCK("block"),
