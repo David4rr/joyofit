@@ -215,11 +215,10 @@ export const SETTINGS_INDEX: readonly SettingsScreenEntry[] = [
     needsWatch: true,
     labels: [
       'settings:mapsNav.enable',
-      'settings:mapsNav.displayModeLabel',
       'settings:mapsNav.styleLabel',
       'settings:mapsNav.cadenceLabel',
     ],
-    terms: ['google maps', 'gmaps', 'g-nav', 'gnav', 'navigasi', 'navigation', 'band', 'band 10', 'nothing', 'layar penuh', 'fullscreen', 'motor', 'driver', 'belok', 'turn'],
+    terms: ['google maps', 'gmaps', 'g-nav', 'gnav', 'navigasi', 'navigation', 'band', 'band 10', 'nothing', 'motor', 'driver', 'belok', 'turn'],
   },
   { id: 'quick-replies', href: '/settings/quick-replies', titleKey: 'settings:screens.quickReplies', path: [WATCH_SETTINGS, 'settings:screens.notifications'], icon: 'chatbubble-ellipses', needsWatch: true, terms: ['balas', 'reply'] },
   {

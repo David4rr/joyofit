@@ -120,8 +120,9 @@ internal class NotificationForwarder(
   /**
    * Sends a Google Maps turn-by-turn alert directly over BLE `02/01`.
    * Uses a fresh unique notification key (`""` -> per-id key) and `category = null` (matching
-   * `sendAlert` and ordinary chat popups) so Band 10 opens the alert full-card immediately instead
-   * of collapsing it into a summary tray entry; deletes the prior cue via `02/06` when supported.
+   * `sendAlert` and ordinary chat popups), and sends the new alert BEFORE removing the prior cue
+   * via `02/06` so Band 10 immediately wakes, vibrates, and opens the full notification card
+   * without any dismiss animation swallowing the popup.
    */
   suspend fun sendNavigationAlert(title: String, body: String): Boolean {
     val previous: WatchNotification?
@@ -141,9 +142,11 @@ internal class NotificationForwarder(
         isEmail = false,
       )
     }
-    if (previous != null) remove(previous)
     val ok = send(spec)
-    if (ok) synchronized(lock) { lastNavSpec = spec }
+    if (ok) {
+      synchronized(lock) { lastNavSpec = spec }
+      if (previous != null) remove(previous)
+    }
     return ok
   }
 

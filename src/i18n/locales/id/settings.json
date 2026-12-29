@@ -964,15 +964,6 @@
     "enable": "Teruskan petunjuk Google Maps",
     "enableHint": "Tetap jalan walau notifikasi chat biasa dimatikan",
     "previewTitle": "Pratinjau & tes Band 10",
-    "displayModeLabel": "Mode tampilan di Band",
-    "displayModes": {
-      "both": "Penuh + Getar",
-      "fullscreen": "Layar penuh",
-      "notification": "Notifikasi",
-      "bothHint": "Menampilkan HUD Nothing 9×9 di Photo Watch Face sekaligus notifikasi Nothing Minimalis untuk getaran belokan.",
-      "fullscreenHint": "Eksperimental: mendorong HUD gambar ke Photo Watch Face; kembali ke watchface asal saat selesai.",
-      "notificationHint": "Direkomendasikan untuk Band 10: instan (< 0,2 dtk), langsung kebuka penuh di kartu notifikasi, paling hemat baterai."
-    },
     "styleLabel": "Gaya notifikasi",
     "styles": {
       "nothing": "Nothing",
@@ -998,9 +989,7 @@
       "arrive": "Tujuan"
     },
     "testButton": "Tes kirim ke Band",
-    "restoreButton": "Kembalikan tampilan jam asal",
     "testSent": "Contoh petunjuk terkirim ke Band. Cek tampilannya di layar Band kamu.",
-    "restoreDone": "Foto HUD dibersihkan dan tampilan jam asal dikembalikan.",
     "testNotConnected": "Band belum tersambung atau tidak mendukung fitur ini.",
     "connectFirst": "Sambungkan Band dulu untuk mengetes tampilan langsung di pergelangan tangan.",
     "needsNewerBuild": "Fitur navigasi Google Maps membutuhkan build Android JoyoFit yang lebih baru.",

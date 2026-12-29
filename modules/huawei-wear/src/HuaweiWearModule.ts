@@ -283,21 +283,16 @@ declare class HuaweiWearModule extends NativeModule<HuaweiWearModuleEvents> {
    */
   getMapsNavConfig(): MapsNavStatus;
   /**
-   * Android only (no-op on iOS): stores the Google Maps relay switch, Band arrow style and vibration cadence.
+   * Android only (no-op on iOS): stores the Google Maps relay switch, Band notification style and vibration cadence.
    * Rejects `ERR_INVALID_ARGUMENT` for unknown `style` or `cadence`. Gate on `hasNative('setMapsNavConfig')`.
    */
   setMapsNavConfig(config: MapsNavConfigUpdate): Promise<void>;
   /**
-   * Android only (resolves false on iOS): sends one sample Google Maps turn cue in the saved display mode/style to the
-   * connected band/watch so the wearer can check the full-screen Nothing HUD or notification alignment before riding.
+   * Android only (resolves false on iOS): sends one sample Google Maps turn notification in the saved style to the
+   * connected band/watch so the wearer can check how the card pops open and vibrates before riding.
    * Gate on `hasNative('testMapsNavAlert')`.
    */
   testMapsNavAlert(direction: MapsNavDirection): Promise<boolean>;
-  /**
-   * Android only (resolves false on iOS): removes temporary full-screen HUD frames from the Band's Photo Watch Face and
-   * switches back to the watch face active before navigation started. Gate on `hasNative('restoreMapsNavWatchface')`.
-   */
-  restoreMapsNavWatchface(): Promise<boolean>;
 
   /** The stored profile, or null if the user never saved one (nothing is sent to the watch then). */
   getUserProfile(): UserProfile | null;

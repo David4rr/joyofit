@@ -1,13 +1,19 @@
 package com.joyodigitama.huaweiwear
 
+import nodomain.freeyourgadget.gadgetbridge.devices.huawei.HuaweiPacket
 import nodomain.freeyourgadget.gadgetbridge.devices.huawei.HuaweiTLV
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MapsNavFormatterTest {
+  @After
+  fun resetCaps() = DeviceCaps.reset()
+
   @Test
   fun nothingMinimalStyleFormatsOpsiACleanlyForEveryDirection() {
     for (dir in MapsDirection.entries) {
@@ -50,18 +56,50 @@ class MapsNavFormatterTest {
   }
 
   @Test
-  fun fullscreenNothingGlyphPatternsAreStrict9x9ForEveryDirection() {
+  fun blockArrowsAreStrict5x5AndProportionalWithoutBulkyBottomStems() {
     for (dir in MapsDirection.entries) {
-      val rows = MapsNavPatterns.FULLSCREEN_GLYPH.getValue(dir)
-      assertEquals("Fullscreen matrix must have 9 rows for $dir", 9, rows.size)
+      val rows = MapsNavPatterns.BLOCK.getValue(dir)
+      assertEquals("Block matrix must have 5 rows for $dir", 5, rows.size)
       for (row in rows) {
-        assertEquals("Fullscreen row must have 9 columns for $dir", 9, row.length)
-        assertTrue(
-          "Fullscreen glyph must only use '#', '!', '.' for $dir, got '$row'",
-          row.all { it == '#' || it == '!' || it == '.' },
-        )
+        assertEquals("Block row must have 5 columns for $dir", 5, row.length)
       }
     }
+    val left = MapsNavPatterns.BLOCK.getValue(MapsDirection.LEFT)
+    val right = MapsNavPatterns.BLOCK.getValue(MapsDirection.RIGHT)
+    // Exact vertical symmetry on left/right proves there is no bulky hanging bottom leg.
+    assertEquals(left[0], left[4])
+    assertEquals(left[1], left[3])
+    assertEquals(right[0], right[4])
+    assertEquals(right[1], right[3])
+    // Slight left and slight right are exact horizontal mirrors of each other.
+    val slightLeft = MapsNavPatterns.BLOCK.getValue(MapsDirection.SLIGHT_LEFT)
+    val slightRight = MapsNavPatterns.BLOCK.getValue(MapsDirection.SLIGHT_RIGHT)
+    for (r in 0 until 5) {
+      assertEquals(slightLeft[r].reversed(), slightRight[r])
+    }
+  }
+
+  @Test
+  fun navigationPacketUsesUniqueKeyPerAlertAndOmitsNavigationCategory() {
+    val caps = ByteArray(16)
+    caps[94 / 8] = (caps[94 / 8].toInt() or (1 shl (94 % 8))).toByte()
+    caps[120 / 8] = (caps[120 / 8].toInt() or (1 shl (120 % 8))).toByte()
+    DeviceCaps.expandCapabilities = caps
+
+    val params = HuaweiPacket.ParamsProvider().also { it.setSecretKey(ByteArray(16)) }
+    val state = HuaweiNotificationState(2)
+    val first = WatchNotification(1, "", MapsNavRelay.GOOGLE_MAPS_PACKAGE, "Maps", "← 200 M", "BELOK KIRI\n●●●●○○○\nJl. Sudirman", null, null, 1000L, false)
+    val second = WatchNotification(2, "", MapsNavRelay.GOOGLE_MAPS_PACKAGE, "Maps", "← 50 M", "BELOK KIRI\n●●●●●●●\nJl. Sudirman", null, null, 2000L, false)
+
+    val p1 = NotificationPackets.build(params, state, first, 1)
+    val p2 = NotificationPackets.build(params, state, second, 2)
+
+    // On Android devices TextUtils.isEmpty("") omits tag 0x12; under JVM default-value stubs it writes "".
+    if (p1.getTlv().contains(0x12)) assertEquals("", p1.getTlv().getString(0x12))
+    if (p2.getTlv().contains(0x12)) assertEquals("", p2.getTlv().getString(0x12))
+    assertNotEquals("Each cue needs a unique key (0x19) so Band 10 expands it fresh", p1.getTlv().getString(0x19), p2.getTlv().getString(0x19))
+    assertEquals("0|com.google.android.apps.maps|1||0", p1.getTlv().getString(0x19))
+    assertEquals("0|com.google.android.apps.maps|2||0", p2.getTlv().getString(0x19))
   }
 
   @Test

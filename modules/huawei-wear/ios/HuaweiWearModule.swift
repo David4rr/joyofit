@@ -420,10 +420,9 @@ public final class HuaweiWearModule: Module {
         AsyncFunction("setQuickReplies") { (_: [String]) async throws -> Bool in false }
         AsyncFunction("sendWatchAlert") { (_: String, _: String) async throws -> Bool in false }
         // Google Maps notification relay is Android only (iOS does not expose third-party notifications to companion apps).
-        Function("getMapsNavConfig") { () -> [String: Any] in ["enabled": false, "displayMode": "notification", "style": "nothing", "cadence": "essential", "connected": false, "watchName": NSNull(), "hasSavedWatchface": false] }
+        Function("getMapsNavConfig") { () -> [String: Any] in ["enabled": false, "style": "nothing", "cadence": "essential", "connected": false, "watchName": NSNull()] }
         AsyncFunction("setMapsNavConfig") { (_: [String: Any]) async throws -> Void in }
         AsyncFunction("testMapsNavAlert") { (_: String) async throws -> Bool in false }
-        AsyncFunction("restoreMapsNavWatchface") { () async throws -> Bool in false }
         Function("getRoutes") { () -> [String: Any] in runtime.p2p.routesStatus() }
 
         // iOS: the fixed list of apps whose notifications the watch can filter (02/0B); see NotificationAppFilter.swift.

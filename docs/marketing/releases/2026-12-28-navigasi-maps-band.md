@@ -8,7 +8,7 @@ post: todo
 atur:
 ---
 
-**Apa:** Pengaturan baru di Android (**Notifikasi & panggilan → Navigasi Google Maps**) yang membaca notifikasi navigasi aktif Google Maps lalu meneruskannya ke Band lewat Bluetooth dalam format **Nothing Minimalis** (judul panah tegas + jarak, nama manuver, bar jarak 7-dot `●●●●○○○`, dan nama jalan) sebagai kartu notifikasi yang langsung terbuka tanpa perlu ketuk-ketuk, plus opsi HUD layar penuh lewat Photo Watch Face.
+**Apa:** Pengaturan baru di Android (**Notifikasi & panggilan → Navigasi Google Maps**) yang membaca notifikasi navigasi aktif Google Maps lalu meneruskannya ke Band lewat Bluetooth sebagai notifikasi + getar bergaya **Nothing Minimalis** (judul panah tegas + jarak, nama manuver, bar jarak 7-dot `●●●●○○○`, dan nama jalan) yang langsung terbuka tanpa perlu ketuk-ketuk.
 
 **Kenapa orang peduli:** Smartband tanpa GPS bawaan dan tanpa aplikasi peta pihak ketiga — seperti seri Huawei Band — tetap bisa menampilkan petunjuk belok yang rapi, presisi, dan mudah dibaca sekilas saat berkendara tanpa menatap HP terus-menerus dan tanpa spam getar setiap 10 meter.
 

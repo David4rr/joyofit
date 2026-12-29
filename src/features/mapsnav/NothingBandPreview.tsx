@@ -2,11 +2,10 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { buildMapsNavPreview } from '@/features/mapsnav/preview';
 import { monoFont, spacing } from '@/theme';
-import type { MapsNavDirection, MapsNavDisplayMode, MapsNavStyle } from '@/wear';
+import type { MapsNavDirection, MapsNavStyle } from '@/wear';
 
 interface NothingBandPreviewProps {
   direction: MapsNavDirection;
-  displayMode: MapsNavDisplayMode;
   style: MapsNavStyle;
   locale: string;
   deviceLabel: string;
@@ -29,18 +28,17 @@ const OLED = {
   badgeBlue: '#1E88E5',
 } as const;
 
-/** Band 10 OLED preview matching Opsi A (Nothing Minimalis), Compact, Block, ASCII, or Full-Screen HUD. */
+/** Band 10 OLED notification preview matching Nothing Minimalis, Block, Banner, or ASCII payload. */
 export function NothingBandPreview({
   direction,
-  displayMode,
   style,
   locale,
   deviceLabel,
   active,
 }: NothingBandPreviewProps) {
-  const data = buildMapsNavPreview(direction, displayMode, style, locale);
+  const data = buildMapsNavPreview(direction, style, locale);
   const badge = deviceLabel.trim().toUpperCase() || 'BAND 10';
-  const modeTag = data.fullscreen ? 'FULLSCREEN HUD' : `NOTIF · ${style.toUpperCase()}`;
+  const modeTag = `NOTIF · ${style.toUpperCase()}`;
   const isAccent = direction === 'arrive' || direction === 'u_turn';
 
   return (
@@ -54,42 +52,17 @@ export function NothingBandPreview({
       </View>
 
       <View style={styles.bezel}>
-        {data.fullscreen ? (
-          <View style={styles.clockZone}>
-            <Text style={styles.bandClockBig}>22:45</Text>
-            <View style={styles.gmapsBadge}>
-              <View style={styles.miniRedDot} />
-              <Text style={styles.bandSourceMuted}>GMAPS</Text>
+        <View style={styles.notifTopBar}>
+          <View style={styles.notifAppRow}>
+            <View style={[styles.appIconDot, isAccent && styles.appIconRed]}>
+              <Text style={styles.appIconText}>M</Text>
             </View>
+            <Text style={styles.bandSource}>MAPS</Text>
           </View>
-        ) : (
-          <View style={styles.notifTopBar}>
-            <View style={styles.notifAppRow}>
-              <View style={[styles.appIconDot, isAccent && styles.appIconRed]}>
-                <Text style={styles.appIconText}>M</Text>
-              </View>
-              <Text style={styles.bandSource}>MAPS</Text>
-            </View>
-            <Text style={styles.bandClock}>22:45</Text>
-          </View>
-        )}
+          <Text style={styles.bandClock}>22:45</Text>
+        </View>
 
-        {data.matrix ? (
-          <View style={styles.visualArea}>
-            <View style={styles.grid9}>
-              {data.matrix.map((row, r) => (
-                <View key={r} style={styles.row9}>
-                  {row.split('').map((cell, c) => (
-                    <View
-                      key={c}
-                      style={[styles.dot9, cell === '#' ? styles.dotLit : cell === '!' ? styles.dotRed : styles.dotDim]}
-                    />
-                  ))}
-                </View>
-              ))}
-            </View>
-          </View>
-        ) : data.textLines ? (
+        {data.textLines ? (
           <View style={styles.visualArea}>
             {data.textLines.map((line, idx) => (
               <Text key={idx} style={styles.blockLine} numberOfLines={1}>{line}</Text>
@@ -120,7 +93,7 @@ export function NothingBandPreview({
           </View>
         )}
 
-        {data.fullscreen || data.textLines ? (
+        {data.textLines ? (
           <View style={styles.bandHeader}>
             {data.distance ? <Text style={styles.bandDistance}>{data.distance}</Text> : null}
             <Text style={[styles.bandAction, isAccent && styles.accentText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
@@ -150,7 +123,6 @@ const styles = StyleSheet.create({
   liveRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
   redDot: { width: 7, height: 7, borderRadius: 999, backgroundColor: OLED.red },
   redDotOff: { backgroundColor: OLED.redOff },
-  miniRedDot: { width: 5, height: 5, borderRadius: 999, backgroundColor: OLED.red },
   stageTag: { color: OLED.muted, fontFamily: monoFont, fontSize: 10, letterSpacing: 1.3 },
   bezel: {
     width: 174,
@@ -164,10 +136,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  clockZone: { alignItems: 'center', gap: 4 },
-  bandClockBig: { color: OLED.muted, fontFamily: monoFont, fontSize: 22, fontWeight: '700', letterSpacing: 2 },
-  gmapsBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start' },
-  bandSourceMuted: { color: OLED.muted, fontFamily: monoFont, fontSize: 9, letterSpacing: 1.5, fontWeight: '700' },
   notifTopBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#1E1E24', paddingBottom: 8 },
   notifAppRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   appIconDot: { width: 18, height: 18, borderRadius: 999, backgroundColor: OLED.badgeBlue, alignItems: 'center', justifyContent: 'center' },
@@ -181,9 +149,6 @@ const styles = StyleSheet.create({
   barRow: { flexDirection: 'row', gap: 7, alignItems: 'center', marginTop: 2 },
   barDot: { width: 10, height: 10, borderRadius: 999 },
   visualArea: { minHeight: 124, alignItems: 'center', justifyContent: 'center' },
-  grid9: { gap: 4 },
-  row9: { flexDirection: 'row', gap: 4 },
-  dot9: { width: 10, height: 10, borderRadius: 999 },
   dotLit: { backgroundColor: OLED.lit },
   dotRed: { backgroundColor: OLED.red },
   dotDim: { backgroundColor: OLED.dim },

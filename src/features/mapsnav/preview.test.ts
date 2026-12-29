@@ -1,23 +1,28 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
+  BLOCK_MATRIX,
   buildMapsNavPreview,
-  FULLSCREEN_NOTHING_MATRIX,
   MAPS_NAV_DIRECTIONS,
   proximityBar,
 } from './preview';
-import type { MapsNavDisplayMode, MapsNavStyle } from '@/wear';
+import type { MapsNavStyle } from '@/wear';
 
 describe('mapsnav preview', () => {
-  it('defines a strict 9x9 Nothing full-screen glyph matrix for every maneuver', () => {
+  it('defines proportional 5x5 block arrows with vertical symmetry on left/right (no bulky bottom)', () => {
     for (const dir of MAPS_NAV_DIRECTIONS) {
-      const rows = FULLSCREEN_NOTHING_MATRIX[dir];
-      expect(rows.length).toBe(9);
+      const rows = BLOCK_MATRIX[dir];
+      expect(rows.length).toBe(5);
       for (const row of rows) {
-        expect(row.length).toBe(9);
-        expect(/^[#!.]+$/.test(row)).toBe(true);
+        expect(row.startsWith('·')).toBe(true);
+        expect(row.length).toBe(6);
       }
     }
+    // Left and right arrows are vertically symmetric (row 0 == row 4, row 1 == row 3).
+    expect(BLOCK_MATRIX.left[0]).toBe(BLOCK_MATRIX.left[4]);
+    expect(BLOCK_MATRIX.left[1]).toBe(BLOCK_MATRIX.left[3]);
+    expect(BLOCK_MATRIX.right[0]).toBe(BLOCK_MATRIX.right[4]);
+    expect(BLOCK_MATRIX.right[1]).toBe(BLOCK_MATRIX.right[3]);
   });
 
   it('computes 7-dot Nothing proximity bars accurately across distances', () => {
@@ -33,38 +38,31 @@ describe('mapsnav preview', () => {
     expect(proximityBar(-5, 'left')).toBeNull();
   });
 
-  it('builds localized Opsi A, banner, block, ASCII, and full-screen previews for every maneuver', () => {
-    const modes: MapsNavDisplayMode[] = ['notification', 'both', 'fullscreen'];
+  it('builds localized Nothing Minimalis, Block, Banner, and ASCII previews for every maneuver', () => {
     const styles: MapsNavStyle[] = ['nothing', 'block', 'compact', 'ascii'];
-    for (const mode of modes) {
-      for (const style of styles) {
-        for (const dir of MAPS_NAV_DIRECTIONS) {
-          const idPreview = buildMapsNavPreview(dir, mode, style, 'id');
-          const enPreview = buildMapsNavPreview(dir, mode, style, 'en');
-          expect(idPreview.road).toBe('Jl. Jend. Sudirman');
-          expect(enPreview.road).toBe('Sudirman St');
+    for (const style of styles) {
+      for (const dir of MAPS_NAV_DIRECTIONS) {
+        const idPreview = buildMapsNavPreview(dir, style, 'id');
+        const enPreview = buildMapsNavPreview(dir, style, 'en');
+        expect(idPreview.road).toBe('Jl. Jend. Sudirman');
+        expect(enPreview.road).toBe('Sudirman St');
 
-          if (mode !== 'notification') {
-            expect(idPreview.fullscreen).toBe(true);
-            expect(idPreview.matrix?.length).toBe(9);
-          } else if (style === 'nothing') {
-            expect(idPreview.fullscreen).toBe(false);
-            expect(idPreview.progressBar?.length).toBe(7);
-            expect(idPreview.matrix).toBeNull();
-          } else if (style === 'block') {
-            expect(idPreview.textLines?.length).toBe(5);
-          } else if (style === 'ascii') {
-            expect(/^[\x20-\x7E]+$/.test(idPreview.heroTitle)).toBe(true);
-            expect(/^[\x20-\x7E]+$/.test(idPreview.action)).toBe(true);
-            expect(/^[\x20-\x7E]+$/.test(enPreview.heroTitle)).toBe(true);
-          }
+        if (style === 'nothing') {
+          expect(idPreview.progressBar?.length).toBe(7);
+          expect(idPreview.textLines).toBeNull();
+        } else if (style === 'block') {
+          expect(idPreview.textLines?.length).toBe(5);
+        } else if (style === 'ascii') {
+          expect(/^[\x20-\x7E]+$/.test(idPreview.heroTitle)).toBe(true);
+          expect(/^[\x20-\x7E]+$/.test(idPreview.action)).toBe(true);
+          expect(/^[\x20-\x7E]+$/.test(enPreview.heroTitle)).toBe(true);
         }
       }
     }
   });
 
-  it('formats arrive maneuver cleanly for Opsi A', () => {
-    const arrive = buildMapsNavPreview('arrive', 'notification', 'nothing', 'id');
+  it('formats arrive maneuver cleanly for Nothing Minimalis', () => {
+    const arrive = buildMapsNavPreview('arrive', 'nothing', 'id');
     expect(arrive.heroTitle).toBe('★ TIBA');
     expect(arrive.action).toBe('TIBA · TUJUAN');
     expect(arrive.progressBar).toBe('●●●●●●●');

@@ -11,9 +11,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Intercepts ongoing Google Maps turn-by-turn notifications and relays throttled cues directly to
- * Huawei Bands/Watches via full-screen Nothing Photo Watch Face HUD (`MapsNavHudUploader`) and/or
- * compact BLE `02/01` notifications (`NotificationForwarder`).
+ * Intercepts ongoing Google Maps turn-by-turn notifications and relays throttled vibration +
+ * auto-expanding BLE `02/01` notification cards directly to Huawei Bands/Watches.
  */
 internal class MapsNavRelay(
   context: Context,
@@ -26,7 +25,6 @@ internal class MapsNavRelay(
   private val appContext = context.applicationContext
   private val lock = Any()
   private val gate = MapsNavGate()
-  private val hudUploader = MapsNavHudUploader(settings, link, events, scope)
 
   private var activeKey: String? = null
   private var lastIconHash: Int = 0
@@ -70,21 +68,16 @@ internal class MapsNavRelay(
 
     events.log(
       LogDirection.INFO, null, null, null,
-      "MapsNav: relay ${parsed.direction.wire} (${parsed.distanceText ?: "no-dist"}, mode=${config.displayMode.wire})",
+      "MapsNav: relay ${parsed.direction.wire} (${parsed.distanceText ?: "no-dist"}, style=${config.style.wire})",
     )
 
-    if (config.displayMode.sendsNotification) {
-      val alert = MapsNavFormatter.format(
-        nav = parsed,
-        style = config.style,
-        languageTag = activeLanguageTag(),
-        contentLength = forwarder.currentContentLength(),
-      )
-      scope.launch { forwarder.sendNavigationAlert(alert.title, alert.body) }
-    }
-    if (config.displayMode.sendsFullscreenHud) {
-      hudUploader.submit(parsed)
-    }
+    val alert = MapsNavFormatter.format(
+      nav = parsed,
+      style = config.style,
+      languageTag = activeLanguageTag(),
+      contentLength = forwarder.currentContentLength(),
+    )
+    scope.launch { forwarder.sendNavigationAlert(alert.title, alert.body) }
     return true
   }
 
@@ -101,13 +94,8 @@ internal class MapsNavRelay(
       matches
     }
     if (clearNeeded) {
-      events.log(LogDirection.INFO, null, null, null, "MapsNav: session ended; clearing band alert & restoring face")
-      scope.launch {
-        forwarder.clearNavigationAlert()
-        if (settings.mapsNavConfig.displayMode.sendsFullscreenHud || settings.mapsNavPreviousFaceId != null) {
-          hudUploader.restoreWatchface()
-        }
-      }
+      events.log(LogDirection.INFO, null, null, null, "MapsNav: session ended; clearing band alert")
+      scope.launch { forwarder.clearNavigationAlert() }
     }
   }
 
@@ -119,7 +107,6 @@ internal class MapsNavRelay(
         hasLastIconHash = false
         lastIconResult = null
       }
-      hudUploader.onDisconnected()
     }
   }
 
@@ -127,32 +114,25 @@ internal class MapsNavRelay(
     val cfg = settings.mapsNavConfig
     return mapOf(
       "enabled" to cfg.enabled,
-      "displayMode" to cfg.displayMode.wire,
       "style" to cfg.style.wire,
       "cadence" to cfg.cadence.wire,
       "connected" to (link.handle() != null),
       "watchName" to (link.lastAttemptName ?: settings.watchName),
-      "hasSavedWatchface" to (settings.mapsNavPreviousFaceId != null),
     )
   }
 
-  fun setConfig(enabled: Boolean, displayModeWire: String, styleWire: String, cadenceWire: String) {
-    val displayMode = MapsNavDisplayMode.fromWire(displayModeWire)
-      ?: throw WearException(ErrorCodes.INVALID_ARGUMENT, "Unknown maps nav displayMode '$displayModeWire'")
+  fun setConfig(enabled: Boolean, styleWire: String, cadenceWire: String) {
     val style = MapsNavStyle.fromWire(styleWire)
       ?: throw WearException(ErrorCodes.INVALID_ARGUMENT, "Unknown maps nav style '$styleWire'")
     val cadence = MapsNavCadence.fromWire(cadenceWire)
       ?: throw WearException(ErrorCodes.INVALID_ARGUMENT, "Unknown maps nav cadence '$cadenceWire'")
-    settings.mapsNavConfig = MapsNavConfig(enabled = enabled, displayMode = displayMode, style = style, cadence = cadence)
+    settings.mapsNavConfig = MapsNavConfig(enabled = enabled, style = style, cadence = cadence)
     if (!enabled) {
       synchronized(lock) {
         gate.reset()
         activeKey = null
       }
-      scope.launch {
-        forwarder.clearNavigationAlert()
-        if (settings.mapsNavPreviousFaceId != null) hudUploader.restoreWatchface()
-      }
+      scope.launch { forwarder.clearNavigationAlert() }
     }
   }
 
@@ -169,21 +149,9 @@ internal class MapsNavRelay(
       road = if (isIndonesian) "Jl. Jend. Sudirman" else "Sudirman St",
       roundabout = direction == MapsDirection.ROUNDABOUT,
     )
-
-    var delivered = false
-    if (cfg.displayMode.sendsNotification) {
-      val alert = MapsNavFormatter.format(sample, cfg.style, lang, forwarder.currentContentLength())
-      delivered = forwarder.sendNavigationAlert(alert.title, alert.body)
-    }
-    if (cfg.displayMode.sendsFullscreenHud) {
-      if (link.handle() != null) {
-        delivered = hudUploader.pushNow(sample) || delivered
-      }
-    }
-    return delivered
+    val alert = MapsNavFormatter.format(sample, cfg.style, lang, forwarder.currentContentLength())
+    return forwarder.sendNavigationAlert(alert.title, alert.body)
   }
-
-  suspend fun restoreWatchface(): Boolean = hudUploader.restoreWatchface()
 
   private fun isNavigationNotification(notification: Notification): Boolean =
     (notification.flags and ONGOING_MASK) != 0 || notification.category == Notification.CATEGORY_NAVIGATION

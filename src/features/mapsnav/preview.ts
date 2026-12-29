@@ -1,6 +1,6 @@
-import type { MapsNavDirection, MapsNavDisplayMode, MapsNavStyle } from '@/wear';
+import type { MapsNavDirection, MapsNavStyle } from '@/wear';
 
-/** Ordered maneuvers offered in the Band 10 live HUD preview and test sender. */
+/** Ordered maneuvers offered in the Band 10 live notification preview and test sender. */
 export const MAPS_NAV_DIRECTIONS: readonly MapsNavDirection[] = [
   'left',
   'right',
@@ -11,18 +11,6 @@ export const MAPS_NAV_DIRECTIONS: readonly MapsNavDirection[] = [
   'roundabout',
   'arrive',
 ] as const;
-
-/** 9x9 Nothing Glyph Matrix for optional full-screen Photo Watch Face HUD (`MapsNavPatterns.FULLSCREEN_GLYPH`). */
-export const FULLSCREEN_NOTHING_MATRIX: Record<MapsNavDirection, readonly string[]> = {
-  straight: ['....!....', '...###...', '..#####..', '.#######.', '##.###.##', '...###...', '...###...', '...###...', '...###...'],
-  left: ['...#.....', '..##.....', '.###.....', '!########', '.########', '..###..##', '...#...##', '.......##', '.......##'],
-  right: ['.....#...', '.....##..', '.....###.', '########!', '########.', '##..###..', '##...#...', '##.......', '##.......'],
-  slight_left: ['!#####...', '######...', '#####....', '####.#...', '###...#..', '##.....#.', '.......##', '.......##', '.......##'],
-  slight_right: ['...#####!', '...######', '....#####', '...#.####', '..#...###', '.#.....##', '##.......', '##.......', '##.......'],
-  u_turn: ['.######..', '########.', '##....##.', '##....##.', '##..#####', '##...###.', '##....!..', '##.......', '##.......'],
-  roundabout: ['..#####..', '.##...##.', '##.....##', '##..!..##', '##.....##', '.##...##.', '..#####..', '....#....', '....#....'],
-  arrive: ['..#!!!!!!', '..#!!!!!!', '..#!!!!!!', '..#!!!!!!', '..#......', '..#......', '..#......', '.###.....', '#####....'],
-};
 
 const SINGLE_GLYPH: Record<MapsNavDirection, string> = {
   straight: '↑',
@@ -46,15 +34,16 @@ const COMPACT_GLYPH: Record<MapsNavDirection, string> = {
   arrive: '★',
 };
 
-const BLOCK_MATRIX: Record<MapsNavDirection, readonly string[]> = {
+/** Proportional 5x5 block arrows mirrored from `MapsNavPatterns.BLOCK` (zero bulky bottom stems). */
+export const BLOCK_MATRIX: Record<MapsNavDirection, readonly string[]> = {
   straight: ['·  ▲  ', '· ███ ', '·█████', '·  █  ', '·  █  '],
-  left: ['·  █  ', '· ██  ', '·◀████', '· ██ █', '·  █ █'],
-  right: ['·  █  ', '·  ██ ', '·████▶', '·█ ██ ', '·█ █  '],
-  slight_left: ['·████ ', '·███  ', '·██ █ ', '·█   █', '·    █'],
-  slight_right: ['· ████', '·  ███', '· █ ██', '·█   █', '·█    '],
-  u_turn: ['· ███ ', '·█   █', '·█ █▼█', '·█  ▼ ', '·█    '],
-  roundabout: ['· ███ ', '·█   █', '·█ █ █', '·█   █', '·  █  '],
-  arrive: ['· ████', '· ████', '· █   ', '· █   ', '·███  '],
+  left: ['·  █  ', '· ██  ', '·◀████', '· ██  ', '·  █  '],
+  right: ['·  █  ', '·  ██ ', '·████▶', '·  ██ ', '·  █  '],
+  slight_left: ['·███  ', '·███  ', '·█ ██ ', '·  ██ ', '·   ██'],
+  slight_right: ['·  ███', '·  ███', '· ██ █', '· ██  ', '·██   '],
+  u_turn: ['· ███ ', '·█   █', '·█ ███', '·█  ▼ ', '·█    '],
+  roundabout: ['· ███ ', '·█   █', '·█ █ █', '· ███ ', '·  █  '],
+  arrive: ['· ███ ', '· ███ ', '· █   ', '· █   ', '·███  '],
 };
 
 const ASCII_GLYPH: Record<MapsNavDirection, string> = {
@@ -116,22 +105,20 @@ export function proximityBar(distanceMeters: number | null, direction: MapsNavDi
 }
 
 export interface MapsNavPreviewData {
-  fullscreen: boolean;
-  /** Large single-line header for Opsi A / Compact / ASCII (e.g. `← 200 M`, `★ TIBA`). */
+  /** Large single-line header for Nothing Minimalis / Compact / ASCII (e.g. `← 200 M`, `★ TIBA`). */
   heroTitle: string;
   distance: string | null;
   action: string;
-  /** 7-dot Nothing proximity progress bar (`●●●●○○○`) for Opsi A notification style. */
+  /** 7-dot Nothing proximity progress bar (`●●●●○○○`) for Nothing Minimalis style. */
   progressBar: string | null;
   road: string;
-  matrix: readonly string[] | null;
+  /** 5x5 proportional Unicode block arrow lines for `block` style. */
   textLines: readonly string[] | null;
 }
 
-/** Builds the Band 10 preview matching Opsi A (Nothing Minimalis), Compact, Block, ASCII, or Full-Screen HUD. */
+/** Builds the Band 10 notification preview matching Nothing Minimalis, Block, Compact, or ASCII style. */
 export function buildMapsNavPreview(
   direction: MapsNavDirection,
-  displayMode: MapsNavDisplayMode,
   style: MapsNavStyle,
   locale: string,
 ): MapsNavPreviewData {
@@ -142,43 +129,26 @@ export function buildMapsNavPreview(
   const action = (isId ? LABELS_ID : LABELS_EN)[direction];
   const road = isId ? 'Jl. Jend. Sudirman' : 'Sudirman St';
 
-  if (displayMode !== 'notification') {
-    return {
-      fullscreen: true,
-      heroTitle: distance ?? action,
-      distance,
-      action,
-      progressBar: null,
-      road,
-      matrix: FULLSCREEN_NOTHING_MATRIX[direction],
-      textLines: null,
-    };
-  }
-
   if (style === 'nothing') {
     const glyph = SINGLE_GLYPH[direction];
     const heroTitle = isArrive ? `${glyph} ${isId ? 'TIBA' : 'ARRIVED'}` : `${glyph} ${distance}`;
     return {
-      fullscreen: false,
       heroTitle,
       distance,
       action,
       progressBar: proximityBar(distanceMeters, direction),
       road,
-      matrix: null,
       textLines: null,
     };
   }
 
   if (style === 'block') {
     return {
-      fullscreen: false,
       heroTitle: distance ? `${distance} · ${action}` : action,
       distance,
       action,
       progressBar: null,
       road,
-      matrix: null,
       textLines: BLOCK_MATRIX[direction],
     };
   }
@@ -187,13 +157,11 @@ export function buildMapsNavPreview(
   const bannerAction = style === 'ascii' ? action.replace(/·/g, '-') : action;
   const heroTitle = isArrive ? `${banner} ${bannerAction}` : `${banner} ${distance}`;
   return {
-    fullscreen: false,
     heroTitle,
     distance,
     action: bannerAction,
     progressBar: null,
     road,
-    matrix: null,
     textLines: null,
   };
 }

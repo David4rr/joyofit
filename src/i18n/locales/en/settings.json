@@ -980,15 +980,6 @@
     "enable": "Relay Google Maps turns",
     "enableHint": "Works even when ordinary chat notifications are switched off",
     "previewTitle": "Band 10 preview & test",
-    "displayModeLabel": "Band display mode",
-    "displayModes": {
-      "both": "Full + Buzz",
-      "fullscreen": "Full screen",
-      "notification": "Notification",
-      "bothHint": "Shows a 9×9 Nothing HUD on the Photo Watch Face plus Nothing Minimalis notifications for turn vibrations.",
-      "fullscreenHint": "Experimental: pushes an image HUD to the Photo Watch Face and restores your previous face when navigation ends.",
-      "notificationHint": "Recommended for Band 10: instant (< 0.2 s), pops open directly as a full notification card, lowest battery draw."
-    },
     "styleLabel": "Notification style",
     "styles": {
       "nothing": "Nothing",
@@ -1014,9 +1005,7 @@
       "arrive": "Arrive"
     },
     "testButton": "Send test to Band",
-    "restoreButton": "Restore original watch face",
     "testSent": "Test cue sent to your Band. Check how it looks on the wrist.",
-    "restoreDone": "HUD frame cleared and original watch face restored.",
     "testNotConnected": "Band is not connected or does not support this feature.",
     "connectFirst": "Connect your Band first to test how the cue looks on your wrist.",
     "needsNewerBuild": "Google Maps navigation relay needs a newer Android build of JoyoFit.",
