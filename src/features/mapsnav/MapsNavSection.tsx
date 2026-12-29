@@ -22,7 +22,7 @@ import { hasNative, HuaweiWear, type MapsNavConfigUpdate, type MapsNavDirection,
 
 const DEFAULT_STATUS: MapsNavStatus = {
   enabled: false,
-  displayMode: 'both',
+  displayMode: 'notification',
   style: 'nothing',
   cadence: 'essential',
   connected: false,

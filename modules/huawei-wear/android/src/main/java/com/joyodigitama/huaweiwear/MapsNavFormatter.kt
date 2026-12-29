@@ -5,9 +5,10 @@ import java.util.Locale
 /**
  * Formats parsed Google Maps instructions for narrow Huawei Band displays (Band 10: 194x368).
  *
- * Default style is `NOTHING`: a 6x7 circular dot-matrix (`●` active, `○` dim) inspired by Nothing OS.
- * Every row contains exclusively equal-width circle glyphs with zero leading spaces so Band firmware
- * never collapses indentation. Trailing road names are clipped first to respect `contentLength`.
+ * Default style is `NOTHING` (Opsi A — Nothing Minimalis):
+ * - Title: crisp built-in arrow + uppercase distance (`← 200 M`, `★ TIBA`)
+ * - Body: uppercase maneuver label + single-row 7-dot proximity progress bar (`●●●●○○○`) + road name.
+ * Using single-row dots eliminates proportional-font column drift while keeping a stark Nothing feel.
  */
 internal object MapsNavFormatter {
   fun format(
@@ -18,33 +19,64 @@ internal object MapsNavFormatter {
   ): FormattedMapsAlert {
     val isIndonesian = languageTag.lowercase(Locale.ROOT).startsWith("id") ||
       languageTag.lowercase(Locale.ROOT).startsWith("in")
-    val label = directionLabel(nav.direction, nav.roundabout, isIndonesian)
+    val isAscii = style == MapsNavStyle.ASCII
+    val label = directionLabel(nav.direction, nav.roundabout, isIndonesian, ascii = isAscii)
     val dist = nav.distanceText?.uppercase(Locale.ROOT)
+
+    return when (style) {
+      MapsNavStyle.NOTHING -> formatNothingMinimal(nav, label, dist, isIndonesian, contentLength)
+      MapsNavStyle.COMPACT -> formatBanner(nav, MapsNavPatterns.COMPACT.getValue(nav.direction), label, dist, contentLength, ascii = false)
+      MapsNavStyle.ASCII -> formatBanner(nav, MapsNavPatterns.ASCII.getValue(nav.direction), label, dist, contentLength, ascii = true)
+      MapsNavStyle.BLOCK -> formatBlock(nav, label, dist, contentLength)
+    }
+  }
+
+  private fun formatNothingMinimal(
+    nav: ParsedMapsNav,
+    label: String,
+    dist: String?,
+    isIndonesian: Boolean,
+    contentLength: Int,
+  ): FormattedMapsAlert {
+    val glyph = MapsNavPatterns.SINGLE_GLYPH.getValue(nav.direction)
+    val title = when {
+      nav.direction == MapsDirection.ARRIVE -> "$glyph ${if (isIndonesian) "TIBA" else "ARRIVED"}"
+      dist != null -> "$glyph $dist"
+      else -> "$glyph $label"
+    }
+    val bar = MapsNavPatterns.proximityBar(nav.distanceMeters, nav.direction)
+    val core = if (bar != null) "$label\n$bar" else label
+    return FormattedMapsAlert(title = title, body = assembleBody(core, nav.road, contentLength))
+  }
+
+  private fun formatBanner(
+    nav: ParsedMapsNav,
+    banner: String,
+    label: String,
+    dist: String?,
+    contentLength: Int,
+    ascii: Boolean,
+  ): FormattedMapsAlert {
+    val title = when {
+      nav.direction == MapsDirection.ARRIVE -> "$banner $label"
+      dist != null -> "$banner $dist"
+      else -> "$banner $label"
+    }
+    return FormattedMapsAlert(title = title, body = assembleBody(label, nav.road, contentLength, ascii))
+  }
+
+  private fun formatBlock(
+    nav: ParsedMapsNav,
+    label: String,
+    dist: String?,
+    contentLength: Int,
+  ): FormattedMapsAlert {
     val title = when {
       nav.direction == MapsDirection.ARRIVE -> label
       dist != null -> "$dist · $label"
       else -> label
     }
-
-    val visual = when (style) {
-      MapsNavStyle.NOTHING -> renderNothing(nav.direction)
-      MapsNavStyle.BLOCK -> renderBlock(nav.direction)
-      MapsNavStyle.COMPACT -> "${MapsNavPatterns.COMPACT.getValue(nav.direction)} ${dist ?: label}"
-      MapsNavStyle.ASCII -> "${MapsNavPatterns.ASCII.getValue(nav.direction)} ${dist ?: label}"
-    }
-
-    return FormattedMapsAlert(title = title, body = assembleBody(visual, nav.road, contentLength))
-  }
-
-  private fun renderNothing(direction: MapsDirection): String =
-    MapsNavPatterns.NOTHING.getValue(direction).joinToString("\n") { row ->
-      buildString(row.length) {
-        for (ch in row) append(if (ch == '#') '●' else '○')
-      }
-    }
-
-  private fun renderBlock(direction: MapsDirection): String =
-    MapsNavPatterns.BLOCK.getValue(direction).joinToString("\n") { row ->
+    val visual = MapsNavPatterns.BLOCK.getValue(nav.direction).joinToString("\n") { row ->
       buildString(row.length + 1) {
         append('·')
         for (ch in row) {
@@ -61,38 +93,42 @@ internal object MapsNavFormatter {
         }
       }
     }
+    return FormattedMapsAlert(title = title, body = assembleBody(visual, nav.road, contentLength))
+  }
 
-  /** Preserves the visual arrow intact and clips only the trailing street name when constrained. */
-  private fun assembleBody(visual: String, road: String, contentLength: Int): String {
-    if (road.isEmpty()) return visual
-    val full = "$visual\n$road"
+  /** Preserves the header/progress bar intact and clips only the trailing street name when constrained. */
+  private fun assembleBody(core: String, road: String, contentLength: Int, ascii: Boolean = false): String {
+    if (road.isEmpty()) return core
+    val full = "$core\n$road"
     // NotificationPackets.truncate cuts at `contentLength - 13` when contentLength > 13.
     val budget = if (contentLength > 13) contentLength - 13 else Int.MAX_VALUE
     if (full.length <= budget) return full
-    val roadBudget = budget - visual.length - 1
-    if (roadBudget <= 3) return visual
-    return "$visual\n${road.substring(0, roadBudget - 1).trimEnd()}…"
+    val roadBudget = budget - core.length - 1
+    if (roadBudget <= 3) return core
+    val ellipsis = if (ascii) "." else "…"
+    return "$core\n${road.substring(0, roadBudget - 1).trimEnd()}$ellipsis"
   }
 
-  private fun directionLabel(direction: MapsDirection, roundabout: Boolean, indonesian: Boolean): String {
+  private fun directionLabel(direction: MapsDirection, roundabout: Boolean, indonesian: Boolean, ascii: Boolean = false): String {
+    val sep = if (ascii) "-" else "·"
     if (roundabout && direction != MapsDirection.ROUNDABOUT && direction != MapsDirection.ARRIVE) {
-      val dirShort = directionLabel(direction, roundabout = false, indonesian = indonesian)
-      return if (indonesian) "BUNDARAN · $dirShort" else "ROUNDABOUT · $dirShort"
+      val dirShort = directionLabel(direction, roundabout = false, indonesian = indonesian, ascii = ascii)
+      return if (indonesian) "BUNDARAN $sep $dirShort" else "ROUNDABOUT $sep $dirShort"
     }
     return if (indonesian) {
       when (direction) {
-        MapsDirection.STRAIGHT -> "LURUS"
+        MapsDirection.STRAIGHT -> "LURUS TERUS"
         MapsDirection.LEFT -> "BELOK KIRI"
         MapsDirection.RIGHT -> "BELOK KANAN"
         MapsDirection.SLIGHT_LEFT -> "SERONG KIRI"
         MapsDirection.SLIGHT_RIGHT -> "SERONG KANAN"
         MapsDirection.U_TURN -> "PUTAR BALIK"
         MapsDirection.ROUNDABOUT -> "BUNDARAN"
-        MapsDirection.ARRIVE -> "TIBA · TUJUAN"
+        MapsDirection.ARRIVE -> "TIBA $sep TUJUAN"
       }
     } else {
       when (direction) {
-        MapsDirection.STRAIGHT -> "STRAIGHT"
+        MapsDirection.STRAIGHT -> "GO STRAIGHT"
         MapsDirection.LEFT -> "TURN LEFT"
         MapsDirection.RIGHT -> "TURN RIGHT"
         MapsDirection.SLIGHT_LEFT -> "SLIGHT LEFT"

@@ -8,7 +8,7 @@ import expo.modules.kotlin.records.Record
 /** `MapsNavConfigUpdate` in `HuaweiWearMapsNav.types.ts`. */
 class MapsNavConfigRecord : Record {
   @Field var enabled: Boolean = false
-  @Field var displayMode: String = MapsNavDisplayMode.BOTH.wire
+  @Field var displayMode: String = MapsNavDisplayMode.NOTIFICATION.wire
   @Field var style: String = MapsNavStyle.NOTHING.wire
   @Field var cadence: String = MapsNavCadence.ESSENTIAL.wire
 }

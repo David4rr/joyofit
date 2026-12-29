@@ -118,8 +118,10 @@ internal class NotificationForwarder(
   fun currentContentLength(): Int = link.handle()?.notificationState?.contentLength ?: 0
 
   /**
-   * Sends a Google Maps turn-by-turn alert directly over BLE `02/01`. Replaces the previous turn
-   * alert via `02/06` when supported so navigation cues do not pile up on the band.
+   * Sends a Google Maps turn-by-turn alert directly over BLE `02/01`.
+   * Uses a fresh unique notification key (`""` -> per-id key) and `category = null` (matching
+   * `sendAlert` and ordinary chat popups) so Band 10 opens the alert full-card immediately instead
+   * of collapsing it into a summary tray entry; deletes the prior cue via `02/06` when supported.
    */
   suspend fun sendNavigationAlert(title: String, body: String): Boolean {
     val previous: WatchNotification?
@@ -128,13 +130,13 @@ internal class NotificationForwarder(
       previous = lastNavSpec
       spec = WatchNotification(
         id = nextId++,
-        key = MAPS_NAV_KEY,
+        key = "",
         sourceAppId = MapsNavRelay.GOOGLE_MAPS_PACKAGE,
         sourceName = MAPS_NAV_SOURCE_NAME,
         title = sanitize(title),
         body = sanitize(body),
         channelId = null,
-        category = Notification.CATEGORY_NAVIGATION,
+        category = null,
         whenMs = System.currentTimeMillis(),
         isEmail = false,
       )
@@ -364,5 +366,4 @@ internal class NotificationForwarder(
 
 /** The sender name the watch shows above JoyoFit's own alerts. */
 private const val ALERT_SOURCE_NAME = "JoyoFit"
-private const val MAPS_NAV_KEY = "joyofit:maps-nav"
 private const val MAPS_NAV_SOURCE_NAME = "Maps"

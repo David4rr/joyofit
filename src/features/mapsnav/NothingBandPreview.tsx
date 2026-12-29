@@ -23,12 +23,13 @@ const OLED = {
   red: '#D71921',
   redOff: '#50505A',
   muted: '#8A8A94',
-  action: '#C8C8D4',
+  action: '#E4E4EC',
   road: '#F2F2F7',
   divider: '#34343E',
+  badgeBlue: '#1E88E5',
 } as const;
 
-/** Nothing-OS inspired Band 10 OLED HUD preview (194x368 vertical proportion). */
+/** Band 10 OLED preview matching Opsi A (Nothing Minimalis), Compact, Block, ASCII, or Full-Screen HUD. */
 export function NothingBandPreview({
   direction,
   displayMode,
@@ -40,10 +41,10 @@ export function NothingBandPreview({
   const data = buildMapsNavPreview(direction, displayMode, style, locale);
   const badge = deviceLabel.trim().toUpperCase() || 'BAND 10';
   const modeTag = data.fullscreen ? 'FULLSCREEN HUD' : `NOTIF · ${style.toUpperCase()}`;
-  const isArrive = direction === 'arrive';
+  const isAccent = direction === 'arrive' || direction === 'u_turn';
 
   return (
-    <View style={styles.stage} accessible accessibilityLabel={`${data.distance ?? ''} ${data.action} ${data.road}`.trim()}>
+    <View style={styles.stage} accessible accessibilityLabel={`${data.heroTitle} ${data.action} ${data.road}`.trim()}>
       <View style={styles.stageHeader}>
         <View style={styles.liveRow}>
           <View style={[styles.redDot, !active && styles.redDotOff]} />
@@ -63,49 +64,70 @@ export function NothingBandPreview({
           </View>
         ) : (
           <View style={styles.notifTopBar}>
-            <Text style={styles.bandSource}>MAPS</Text>
+            <View style={styles.notifAppRow}>
+              <View style={[styles.appIconDot, isAccent && styles.appIconRed]}>
+                <Text style={styles.appIconText}>M</Text>
+              </View>
+              <Text style={styles.bandSource}>MAPS</Text>
+            </View>
             <Text style={styles.bandClock}>22:45</Text>
           </View>
         )}
 
-        <View style={styles.visualArea}>
-          {data.matrix ? (
-            <View style={data.fullscreen ? styles.grid9 : styles.grid5}>
+        {data.matrix ? (
+          <View style={styles.visualArea}>
+            <View style={styles.grid9}>
               {data.matrix.map((row, r) => (
-                <View key={r} style={data.fullscreen ? styles.row9 : styles.row5}>
+                <View key={r} style={styles.row9}>
                   {row.split('').map((cell, c) => (
                     <View
                       key={c}
-                      style={[
-                        data.fullscreen ? styles.dot9 : styles.dot5,
-                        cell === '#' ? styles.dotLit : cell === '!' ? styles.dotRed : styles.dotDim,
-                      ]}
+                      style={[styles.dot9, cell === '#' ? styles.dotLit : cell === '!' ? styles.dotRed : styles.dotDim]}
                     />
                   ))}
                 </View>
               ))}
             </View>
-          ) : (
-            <View style={styles.textVisual}>
-              {data.textLines?.map((line, idx) => (
-                <Text key={idx} style={style === 'block' ? styles.blockLine : styles.compactLine} numberOfLines={1}>
-                  {line}
-                </Text>
-              ))}
-            </View>
-          )}
-        </View>
+          </View>
+        ) : data.textLines ? (
+          <View style={styles.visualArea}>
+            {data.textLines.map((line, idx) => (
+              <Text key={idx} style={styles.blockLine} numberOfLines={1}>{line}</Text>
+            ))}
+          </View>
+        ) : (
+          <View style={styles.minimalHero}>
+            <Text
+              style={[styles.heroTitle, isAccent && styles.accentText]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}>
+              {data.heroTitle}
+            </Text>
+            <Text style={styles.minimalAction} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+              {data.action}
+            </Text>
+            {data.progressBar ? (
+              <View style={styles.barRow}>
+                {data.progressBar.split('').map((dot, idx) => (
+                  <View
+                    key={idx}
+                    style={[styles.barDot, dot === '●' ? (isAccent ? styles.dotRed : styles.dotLit) : styles.dotDim]}
+                  />
+                ))}
+              </View>
+            ) : null}
+          </View>
+        )}
 
-        <View style={styles.bandHeader}>
-          {data.distance ? <Text style={styles.bandDistance}>{data.distance}</Text> : null}
-          <Text
-            style={[styles.bandAction, isArrive && styles.bandActionArrive]}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.75}>
-            {data.action}
-          </Text>
-        </View>
+        {data.fullscreen || data.textLines ? (
+          <View style={styles.bandHeader}>
+            {data.distance ? <Text style={styles.bandDistance}>{data.distance}</Text> : null}
+            <Text style={[styles.bandAction, isAccent && styles.accentText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+              {data.action}
+            </Text>
+          </View>
+        ) : null}
 
         <View style={styles.divider} />
         <Text style={styles.bandRoad} numberOfLines={2}>{data.road}</Text>
@@ -132,40 +154,44 @@ const styles = StyleSheet.create({
   stageTag: { color: OLED.muted, fontFamily: monoFont, fontSize: 10, letterSpacing: 1.3 },
   bezel: {
     width: 174,
-    minHeight: 318,
+    minHeight: 300,
     backgroundColor: OLED.bg,
     borderRadius: 34,
     borderWidth: 2,
     borderColor: OLED.bezel,
     paddingHorizontal: 14,
-    paddingVertical: 14,
+    paddingVertical: 16,
     justifyContent: 'space-between',
-    gap: 6,
+    gap: 8,
   },
   clockZone: { alignItems: 'center', gap: 4 },
   bandClockBig: { color: OLED.muted, fontFamily: monoFont, fontSize: 22, fontWeight: '700', letterSpacing: 2 },
   gmapsBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start' },
   bandSourceMuted: { color: OLED.muted, fontFamily: monoFont, fontSize: 9, letterSpacing: 1.5, fontWeight: '700' },
-  notifTopBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  bandSource: { color: OLED.red, fontFamily: monoFont, fontSize: 10, letterSpacing: 1.6, fontWeight: '700' },
-  bandClock: { color: OLED.muted, fontFamily: monoFont, fontSize: 10, letterSpacing: 1 },
-  visualArea: { minHeight: 126, alignItems: 'center', justifyContent: 'center' },
+  notifTopBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#1E1E24', paddingBottom: 8 },
+  notifAppRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  appIconDot: { width: 18, height: 18, borderRadius: 999, backgroundColor: OLED.badgeBlue, alignItems: 'center', justifyContent: 'center' },
+  appIconRed: { backgroundColor: OLED.red },
+  appIconText: { color: OLED.lit, fontFamily: monoFont, fontSize: 10, fontWeight: '700' },
+  bandSource: { color: OLED.muted, fontSize: 12, fontWeight: '600' },
+  bandClock: { color: OLED.muted, fontFamily: monoFont, fontSize: 10 },
+  minimalHero: { minHeight: 132, alignItems: 'center', justifyContent: 'center', gap: 14 },
+  heroTitle: { color: OLED.lit, fontFamily: monoFont, fontSize: 25, fontWeight: '700', letterSpacing: 0.8 },
+  minimalAction: { color: OLED.action, fontFamily: monoFont, fontSize: 13, fontWeight: '700', letterSpacing: 1.2 },
+  barRow: { flexDirection: 'row', gap: 7, alignItems: 'center', marginTop: 2 },
+  barDot: { width: 10, height: 10, borderRadius: 999 },
+  visualArea: { minHeight: 124, alignItems: 'center', justifyContent: 'center' },
   grid9: { gap: 4 },
   row9: { flexDirection: 'row', gap: 4 },
   dot9: { width: 10, height: 10, borderRadius: 999 },
-  grid5: { gap: 6 },
-  row5: { flexDirection: 'row', gap: 6 },
-  dot5: { width: 16, height: 16, borderRadius: 999 },
   dotLit: { backgroundColor: OLED.lit },
   dotRed: { backgroundColor: OLED.red },
   dotDim: { backgroundColor: OLED.dim },
-  textVisual: { alignItems: 'center', justifyContent: 'center' },
   blockLine: { color: OLED.lit, fontFamily: monoFont, fontSize: 15, lineHeight: 18 },
-  compactLine: { color: OLED.lit, fontFamily: monoFont, fontSize: 18, fontWeight: '700', letterSpacing: 1 },
   bandHeader: { alignItems: 'center', gap: 1 },
   bandDistance: { color: OLED.lit, fontFamily: monoFont, fontSize: 24, fontWeight: '700', letterSpacing: 1 },
   bandAction: { color: OLED.action, fontFamily: monoFont, fontSize: 11, letterSpacing: 1.4, fontWeight: '700' },
-  bandActionArrive: { color: OLED.red },
+  accentText: { color: OLED.red },
   divider: { height: 1, width: '100%', borderTopWidth: 1, borderStyle: 'dashed', borderColor: OLED.divider },
-  bandRoad: { color: OLED.road, fontFamily: monoFont, fontSize: 11, textAlign: 'center', lineHeight: 15 },
+  bandRoad: { color: OLED.road, fontFamily: monoFont, fontSize: 12, textAlign: 'center', lineHeight: 16 },
 });

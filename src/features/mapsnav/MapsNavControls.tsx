@@ -30,9 +30,9 @@ export function MapsNavControls({
 
   const displayModeOptions = useMemo<{ value: MapsNavDisplayMode; label: string }[]>(
     () => [
+      { value: 'notification', label: t('mapsNav.displayModes.notification') },
       { value: 'both', label: t('mapsNav.displayModes.both') },
       { value: 'fullscreen', label: t('mapsNav.displayModes.fullscreen') },
-      { value: 'notification', label: t('mapsNav.displayModes.notification') },
     ],
     [t],
   );

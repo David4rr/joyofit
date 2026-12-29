@@ -3,12 +3,13 @@ package com.joyodigitama.huaweiwear
 import nodomain.freeyourgadget.gadgetbridge.devices.huawei.HuaweiTLV
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MapsNavFormatterTest {
   @Test
-  fun nothingNotificationStyleProducesSpaceFreeEqualWidth5x5DotMatrixForEveryDirection() {
+  fun nothingMinimalStyleFormatsOpsiACleanlyForEveryDirection() {
     for (dir in MapsDirection.entries) {
       val nav = ParsedMapsNav(
         direction = dir,
@@ -18,17 +19,34 @@ class MapsNavFormatterTest {
         roundabout = dir == MapsDirection.ROUNDABOUT,
       )
       val formatted = MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id")
+      val glyph = MapsNavPatterns.SINGLE_GLYPH.getValue(dir)
+      assertTrue("Title must start with single glyph '$glyph' for $dir: '${formatted.title}'", formatted.title.startsWith(glyph))
+
       val lines = formatted.body.lines()
-      assertEquals("Expected 5 matrix rows + 1 road row for $dir", 6, lines.size)
-      for (row in lines.take(5)) {
-        assertEquals("Matrix row width must be 5 for $dir", 5, row.length)
-        assertTrue(
-          "Nothing dot-matrix must use only ● and ○ (zero spaces to prevent Band 10 trim) for $dir, got '$row'",
-          row.all { it == '●' || it == '○' },
-        )
-      }
-      assertEquals("Jl. Sudirman", lines.last())
+      assertEquals("Expected action + 7-dot bar + road for $dir", 3, lines.size)
+      assertEquals("Proximity bar must be 7 dots wide for $dir", 7, lines[1].length)
+      assertTrue("Proximity bar must use only ● and ○", lines[1].all { it == '●' || it == '○' })
+      assertEquals("Jl. Sudirman", lines[2])
     }
+  }
+
+  @Test
+  fun proximityBarScalesMonotonicallyAcrossDistancesAndFailsSafeOnNullOrNegative() {
+    assertEquals("●●●●●●●", MapsNavPatterns.proximityBar(0, MapsDirection.ARRIVE))
+    assertEquals("●●●●●●●", MapsNavPatterns.proximityBar(50, MapsDirection.LEFT))
+    assertEquals("●●●●●●○", MapsNavPatterns.proximityBar(100, MapsDirection.LEFT))
+    assertEquals("●●●●●○○", MapsNavPatterns.proximityBar(150, MapsDirection.LEFT))
+    assertEquals("●●●●○○○", MapsNavPatterns.proximityBar(200, MapsDirection.LEFT))
+    assertEquals("●●●○○○○", MapsNavPatterns.proximityBar(350, MapsDirection.LEFT))
+    assertEquals("●●○○○○○", MapsNavPatterns.proximityBar(500, MapsDirection.LEFT))
+    assertEquals("●○○○○○○", MapsNavPatterns.proximityBar(900, MapsDirection.LEFT))
+    assertNull(MapsNavPatterns.proximityBar(null, MapsDirection.LEFT))
+    assertNull(MapsNavPatterns.proximityBar(-10, MapsDirection.LEFT))
+
+    // When distance is absent, Opsi A omits the bar cleanly instead of fabricating dots.
+    val noDist = MapsNavFormatter.format(ParsedMapsNav(MapsDirection.LEFT, null, null, "Jl. Braga"), MapsNavStyle.NOTHING, "id")
+    assertEquals("← BELOK KIRI", noDist.title)
+    assertEquals(listOf("BELOK KIRI", "Jl. Braga"), noDist.body.lines())
   }
 
   @Test
@@ -47,18 +65,21 @@ class MapsNavFormatterTest {
   }
 
   @Test
-  fun formatsIndonesianAndEnglishHeadersCleanly() {
+  fun formatsIndonesianAndEnglishOpsiAHeadersCleanly() {
     val nav = ParsedMapsNav(MapsDirection.LEFT, "200 m", 200, "Jl. Sudirman")
-    assertEquals("200 M · BELOK KIRI", MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id").title)
-    assertEquals("200 M · TURN LEFT", MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "en").title)
+    assertEquals("← 200 M", MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id").title)
+    assertEquals("← 200 M", MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "en").title)
+    assertEquals("BELOK KIRI", MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id").body.lines().first())
+    assertEquals("TURN LEFT", MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "en").body.lines().first())
 
     val rbExit = ParsedMapsNav(MapsDirection.RIGHT, "150 m", 150, "Bundaran HI", roundabout = true)
-    assertEquals("150 M · BUNDARAN · BELOK KANAN", MapsNavFormatter.format(rbExit, MapsNavStyle.NOTHING, "id").title)
-    assertEquals("150 M · ROUNDABOUT · TURN RIGHT", MapsNavFormatter.format(rbExit, MapsNavStyle.NOTHING, "en").title)
+    assertEquals("→ 150 M", MapsNavFormatter.format(rbExit, MapsNavStyle.NOTHING, "id").title)
+    assertEquals("BUNDARAN · BELOK KANAN", MapsNavFormatter.format(rbExit, MapsNavStyle.NOTHING, "id").body.lines().first())
+    assertEquals("ROUNDABOUT · TURN RIGHT", MapsNavFormatter.format(rbExit, MapsNavStyle.NOTHING, "en").body.lines().first())
 
     val arrive = ParsedMapsNav(MapsDirection.ARRIVE, null, 0, "Shopee Hub")
-    assertEquals("TIBA · TUJUAN", MapsNavFormatter.format(arrive, MapsNavStyle.NOTHING, "id").title)
-    assertEquals("ARRIVED", MapsNavFormatter.format(arrive, MapsNavStyle.NOTHING, "en").title)
+    assertEquals("★ TIBA", MapsNavFormatter.format(arrive, MapsNavStyle.NOTHING, "id").title)
+    assertEquals("★ ARRIVED", MapsNavFormatter.format(arrive, MapsNavStyle.NOTHING, "en").title)
   }
 
   @Test
@@ -73,29 +94,29 @@ class MapsNavFormatterTest {
           assertTrue(out.body.lines().dropLast(1).all { it.startsWith("·") })
         }
         if (style == MapsNavStyle.ASCII) {
-          val firstLine = out.body.lines().first()
-          assertTrue("ASCII line must stay 7-bit ASCII: '$firstLine'", firstLine.all { it.code < 128 })
+          assertTrue("ASCII title must stay 7-bit ASCII: '${out.title}'", out.title.all { it.code < 128 })
         }
       }
     }
   }
 
   @Test
-  fun clipsRoadBeforeDotMatrixUnderTightContentLengthBudgets() {
+  fun clipsRoadBeforeActionAndProgressBarUnderTightContentLengthBudgets() {
     val nav = ParsedMapsNav(MapsDirection.LEFT, "200 m", 200, "Jl. Jenderal Sudirman Kavling 52-53")
 
-    // contentLength = 62 -> packet budget = 49 chars; 5x5 matrix is 29 chars -> road clipped cleanly, matrix untouched.
-    val tight = MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id", contentLength = 62)
-    assertTrue("Body length ${tight.body.length} exceeded budget 49", tight.body.length <= 49)
+    // contentLength = 46 -> packet budget = 33 chars; "BELOK KIRI\n●●●●○○○" = 18 chars -> road clipped cleanly.
+    val tight = MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id", contentLength = 46)
+    assertTrue("Body length ${tight.body.length} exceeded budget 33", tight.body.length <= 33)
     val tightLines = tight.body.lines()
-    assertEquals(6, tightLines.size)
-    assertTrue(tightLines.take(5).all { it.length == 5 && it.all { c -> c == '●' || c == '○' } })
-    assertTrue(tightLines.last().endsWith("…"))
+    assertEquals(3, tightLines.size)
+    assertEquals("BELOK KIRI", tightLines[0])
+    assertEquals("●●●●○○○", tightLines[1])
+    assertTrue(tightLines[2].endsWith("…"))
 
-    // contentLength = 42 -> budget = 29 chars -> drops road cleanly while keeping 5x5 matrix 100% intact.
-    val matrixOnly = MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id", contentLength = 42)
-    assertEquals(5, matrixOnly.body.lines().size)
-    assertFalse(matrixOnly.body.contains("Sudirman"))
+    // contentLength = 32 -> budget = 19 chars -> drops road cleanly while keeping label + progress bar intact.
+    val coreOnly = MapsNavFormatter.format(nav, MapsNavStyle.NOTHING, "id", contentLength = 32)
+    assertEquals(listOf("BELOK KIRI", "●●●●○○○"), coreOnly.body.lines())
+    assertFalse(coreOnly.body.contains("Sudirman"))
   }
 
   @Test

@@ -64,7 +64,7 @@ internal enum class MapsNavCadence(val wire: String, val thresholdsMeters: IntAr
 /** Persisted user preferences for Google Maps turn-by-turn relay. */
 internal data class MapsNavConfig(
   val enabled: Boolean = false,
-  val displayMode: MapsNavDisplayMode = MapsNavDisplayMode.BOTH,
+  val displayMode: MapsNavDisplayMode = MapsNavDisplayMode.NOTIFICATION,
   val style: MapsNavStyle = MapsNavStyle.NOTHING,
   val cadence: MapsNavCadence = MapsNavCadence.ESSENTIAL,
 )

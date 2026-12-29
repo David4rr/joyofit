@@ -89,7 +89,7 @@ internal class WearSettings(context: Context) {
   var mapsNavConfig: MapsNavConfig
     get() = MapsNavConfig(
       enabled = prefs.getBoolean(KEY_MAPS_NAV_ENABLED, false),
-      displayMode = MapsNavDisplayMode.fromWire(prefs.getString(KEY_MAPS_NAV_DISPLAY_MODE, null)) ?: MapsNavDisplayMode.BOTH,
+      displayMode = MapsNavDisplayMode.fromWire(prefs.getString(KEY_MAPS_NAV_DISPLAY_MODE, null)) ?: MapsNavDisplayMode.NOTIFICATION,
       style = MapsNavStyle.fromWire(prefs.getString(KEY_MAPS_NAV_STYLE, null)) ?: MapsNavStyle.NOTHING,
       cadence = MapsNavCadence.fromWire(prefs.getString(KEY_MAPS_NAV_CADENCE, null)) ?: MapsNavCadence.ESSENTIAL,
     )
