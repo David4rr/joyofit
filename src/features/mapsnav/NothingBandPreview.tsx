@@ -17,8 +17,10 @@ const OLED = {
   stage: '#0D0D10',
   chassis: '#28282E',
   bezel: '#303038',
+  matrixBg: '#0A0A0E',
+  matrixBorder: '#1E1E26',
   lit: '#FFFFFF',
-  dim: '#222228',
+  dim: '#24242E',
   red: '#D71921',
   redOff: '#50505A',
   muted: '#8A8A94',
@@ -28,7 +30,7 @@ const OLED = {
   badgeBlue: '#1E88E5',
 } as const;
 
-/** Band 10 OLED notification preview matching Nothing Minimalis, Block, Banner, or ASCII payload. */
+/** Band 10 OLED notification preview matching Nothing 7x7 Dot-Matrix, Minimal, Block, or ASCII style. */
 export function NothingBandPreview({
   direction,
   style,
@@ -62,11 +64,40 @@ export function NothingBandPreview({
           <Text style={styles.bandClock}>22:45</Text>
         </View>
 
-        {data.textLines ? (
+        {data.matrix ? (
+          <View style={styles.matrixSection}>
+            <Text style={[styles.matrixDistance, isAccent && styles.accentText]} numberOfLines={1}>
+              {data.heroTitle}
+            </Text>
+            <View style={styles.matrixFrame}>
+              <View style={styles.grid7}>
+                {data.matrix.map((row, r) => (
+                  <View key={r} style={styles.row7}>
+                    {row.split('').map((cell, c) => (
+                      <View
+                        key={c}
+                        style={[styles.dot7, cell === '#' ? styles.dotLit : cell === '!' ? styles.dotRed : styles.dotDim]}
+                      />
+                    ))}
+                  </View>
+                ))}
+              </View>
+            </View>
+            <Text style={[styles.bandAction, isAccent && styles.accentText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+              {data.action}
+            </Text>
+          </View>
+        ) : data.textLines ? (
           <View style={styles.visualArea}>
             {data.textLines.map((line, idx) => (
               <Text key={idx} style={styles.blockLine} numberOfLines={1}>{line}</Text>
             ))}
+            <View style={styles.bandHeader}>
+              {data.distance ? <Text style={styles.bandDistance}>{data.distance}</Text> : null}
+              <Text style={[styles.bandAction, isAccent && styles.accentText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                {data.action}
+              </Text>
+            </View>
           </View>
         ) : (
           <View style={styles.minimalHero}>
@@ -93,15 +124,6 @@ export function NothingBandPreview({
           </View>
         )}
 
-        {data.textLines ? (
-          <View style={styles.bandHeader}>
-            {data.distance ? <Text style={styles.bandDistance}>{data.distance}</Text> : null}
-            <Text style={[styles.bandAction, isAccent && styles.accentText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-              {data.action}
-            </Text>
-          </View>
-        ) : null}
-
         <View style={styles.divider} />
         <Text style={styles.bandRoad} numberOfLines={2}>{data.road}</Text>
       </View>
@@ -125,37 +147,43 @@ const styles = StyleSheet.create({
   redDotOff: { backgroundColor: OLED.redOff },
   stageTag: { color: OLED.muted, fontFamily: monoFont, fontSize: 10, letterSpacing: 1.3 },
   bezel: {
-    width: 174,
-    minHeight: 300,
+    width: 178,
+    minHeight: 312,
     backgroundColor: OLED.bg,
     borderRadius: 34,
     borderWidth: 2,
     borderColor: OLED.bezel,
     paddingHorizontal: 14,
-    paddingVertical: 16,
+    paddingVertical: 14,
     justifyContent: 'space-between',
     gap: 8,
   },
-  notifTopBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#1E1E24', paddingBottom: 8 },
+  notifTopBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#1E1E24', paddingBottom: 7 },
   notifAppRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   appIconDot: { width: 18, height: 18, borderRadius: 999, backgroundColor: OLED.badgeBlue, alignItems: 'center', justifyContent: 'center' },
   appIconRed: { backgroundColor: OLED.red },
   appIconText: { color: OLED.lit, fontFamily: monoFont, fontSize: 10, fontWeight: '700' },
   bandSource: { color: OLED.muted, fontSize: 12, fontWeight: '600' },
   bandClock: { color: OLED.muted, fontFamily: monoFont, fontSize: 10 },
-  minimalHero: { minHeight: 132, alignItems: 'center', justifyContent: 'center', gap: 14 },
-  heroTitle: { color: OLED.lit, fontFamily: monoFont, fontSize: 25, fontWeight: '700', letterSpacing: 0.8 },
+  matrixSection: { alignItems: 'center', gap: 8 },
+  matrixDistance: { color: OLED.lit, fontFamily: monoFont, fontSize: 20, fontWeight: '700', letterSpacing: 1 },
+  matrixFrame: { backgroundColor: OLED.matrixBg, borderRadius: 12, borderWidth: 1, borderColor: OLED.matrixBorder, padding: 9 },
+  grid7: { gap: 5 },
+  row7: { flexDirection: 'row', gap: 5 },
+  dot7: { width: 11, height: 11, borderRadius: 999 },
+  minimalHero: { minHeight: 144, alignItems: 'center', justifyContent: 'center', gap: 14 },
+  heroTitle: { color: OLED.lit, fontFamily: monoFont, fontSize: 24, fontWeight: '700', letterSpacing: 0.8 },
   minimalAction: { color: OLED.action, fontFamily: monoFont, fontSize: 13, fontWeight: '700', letterSpacing: 1.2 },
   barRow: { flexDirection: 'row', gap: 7, alignItems: 'center', marginTop: 2 },
   barDot: { width: 10, height: 10, borderRadius: 999 },
-  visualArea: { minHeight: 124, alignItems: 'center', justifyContent: 'center' },
+  visualArea: { minHeight: 144, alignItems: 'center', justifyContent: 'center', gap: 8 },
   dotLit: { backgroundColor: OLED.lit },
   dotRed: { backgroundColor: OLED.red },
   dotDim: { backgroundColor: OLED.dim },
   blockLine: { color: OLED.lit, fontFamily: monoFont, fontSize: 15, lineHeight: 18 },
   bandHeader: { alignItems: 'center', gap: 1 },
-  bandDistance: { color: OLED.lit, fontFamily: monoFont, fontSize: 24, fontWeight: '700', letterSpacing: 1 },
-  bandAction: { color: OLED.action, fontFamily: monoFont, fontSize: 11, letterSpacing: 1.4, fontWeight: '700' },
+  bandDistance: { color: OLED.lit, fontFamily: monoFont, fontSize: 20, fontWeight: '700', letterSpacing: 1 },
+  bandAction: { color: OLED.action, fontFamily: monoFont, fontSize: 11, letterSpacing: 1.3, fontWeight: '700' },
   accentText: { color: OLED.red },
   divider: { height: 1, width: '100%', borderTopWidth: 1, borderStyle: 'dashed', borderColor: OLED.divider },
   bandRoad: { color: OLED.road, fontFamily: monoFont, fontSize: 12, textAlign: 'center', lineHeight: 16 },

@@ -18,11 +18,11 @@ internal enum class MapsDirection(val wire: String) {
 
 /** Visual presentation style rendered inside the `02/01` BLE notification payload. */
 internal enum class MapsNavStyle(val wire: String) {
-  /** Nothing Minimalis: crisp 1-row arrow + distance title, maneuver label, 7-dot proximity bar, and road name. */
+  /** Proportional 7x7 Nothing circular dot-matrix arrow (●/○) + distance title and road name. */
   NOTHING("nothing"),
   /** High-contrast 5x5 Unicode block arrow (█▲▼◀▶) anchored on the left with `·`. */
   BLOCK("block"),
-  /** Single-line bold directional banner (←←← 200 M) for minimal vertical footprint. */
+  /** Minimal single-line header (`← 200 M`) + maneuver label + 7-dot proximity bar (`●●●●○○○`). */
   COMPACT("compact"),
   /** Plain 7-bit ASCII chevrons (<<< / >>> / ^^^) for legacy band fonts. */
   ASCII("ascii");

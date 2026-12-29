@@ -11,9 +11,9 @@ export type MapsNavDirection =
 
 /**
  * Presentation style sent in the BLE `02/01` notification payload for Huawei Bands:
- * - `nothing`: Nothing Minimalis (`← 200 M` title, maneuver label, 7-dot proximity bar `●●●●○○○`, road name).
+ * - `nothing`: proportional 7x7 Nothing circular dot-matrix arrow (`●`/`○`) + distance header + road name.
  * - `block`: proportional 5x5 Unicode block arrow (`█▲▼◀▶`) anchored on the left with `·`.
- * - `compact`: single-line bold directional banner (`←←← 200 M`).
+ * - `compact`: minimal single-line arrow (`← 200 M`) + maneuver label + 7-dot proximity bar (`●●●●○○○`).
  * - `ascii`: 7-bit ASCII chevrons (`<<<`, `>>>`, `^^^`) for legacy band fonts.
  */
 export type MapsNavStyle = 'nothing' | 'block' | 'compact' | 'ascii';

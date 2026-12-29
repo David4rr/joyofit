@@ -959,16 +959,16 @@
   "mapsNav": {
     "title": "Navigasi Google Maps",
     "rowTitle": "Navigasi Google Maps",
-    "rowSubtitle": "Petunjuk belok Nothing Minimalis (bar progres 7-titik) untuk Huawei Band",
-    "intro": "Membaca notifikasi navigasi aktif dari Google Maps lalu mengirim panah belok tajam, jarak, bar progres titik ala Nothing, dan nama jalan langsung ke Band lewat Bluetooth — tanpa Huawei Health dan tanpa GPS di Band.",
+    "rowSubtitle": "Petunjuk belok dot-matrix Nothing 7×7 khusus notifikasi + getar di Huawei Band",
+    "intro": "Membaca notifikasi navigasi aktif dari Google Maps lalu mengirim panah dot-matrix Nothing 7×7 yang simetris, jarak, dan nama jalan langsung sebagai notifikasi + getar ke Band lewat Bluetooth — tanpa Huawei Health dan tanpa GPS di Band.",
     "enable": "Teruskan petunjuk Google Maps",
     "enableHint": "Tetap jalan walau notifikasi chat biasa dimatikan",
     "previewTitle": "Pratinjau & tes Band 10",
     "styleLabel": "Gaya notifikasi",
     "styles": {
       "nothing": "Nothing",
+      "compact": "Minimal",
       "block": "Blok",
-      "compact": "Banner",
       "ascii": "ASCII"
     },
     "cadenceLabel": "Frekuensi getaran belokan",
@@ -994,7 +994,7 @@
     "connectFirst": "Sambungkan Band dulu untuk mengetes tampilan langsung di pergelangan tangan.",
     "needsNewerBuild": "Fitur navigasi Google Maps membutuhkan build Android JoyoFit yang lebih baru.",
     "iosUnavailable": "iOS tidak mengizinkan aplikasi membaca notifikasi Google Maps dari aplikasi lain, jadi fitur ini hanya tersedia di Android.",
-    "details": "Gaya Nothing Minimalis memakai 1 simbol panah tegas (← → ↑ ↖ ↗ ↷ ◎ ★), jarak besar, dan bar progres 7 titik (●●●●○○○) 1 baris yang makin penuh saat kamu mendekati belokan — 100% presisi tanpa garis miring di font Band 10. Setiap petunjuk dikirim dengan key baru agar Band 10 langsung membuka kartunya tanpa perlu tap, lalu kartu sebelumnya otomatis dibersihkan (02/06). Semua proses berjalan lokal di ponsel."
+    "details": "Gaya Nothing mengirim panah dot-matrix 7×7 (●/○) simetris langsung di kartu notifikasi Band 10 tanpa mengubah tampilan jam. Pilihan Minimal menyediakan format 1 baris (← 200 M + bar 7-titik). Setiap petunjuk dikirim dengan key baru lebih dulu lalu menghapus kartu lama (02/06) agar Band 10 langsung membuka notifikasi penuh tanpa perlu tap. Semua proses berjalan lokal di ponsel."
   },
   "quickReplies": {
     "title": "Balasan cepat",

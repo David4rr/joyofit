@@ -12,6 +12,21 @@ export const MAPS_NAV_DIRECTIONS: readonly MapsNavDirection[] = [
   'arrive',
 ] as const;
 
+/**
+ * 7x7 proportional Nothing Dot-Matrix arrows mirrored 1:1 from `MapsNavPatterns.NOTHING`.
+ * `#` = lit LED dot (`●` on Band 10), `!` = Nothing red accent dot in preview (`●` on Band 10), `.` = off dot (`○`).
+ */
+export const NOTHING_MATRIX: Record<MapsNavDirection, readonly string[]> = {
+  straight: ['...!...', '..###..', '.##.##.', '##.#.##', '...#...', '...#...', '...#...'],
+  left: ['...#...', '..##...', '.##....', '!######', '.##....', '..##...', '...#...'],
+  right: ['...#...', '...##..', '....##.', '######!', '....##.', '...##..', '...#...'],
+  slight_left: ['!###...', '##.....', '#.#....', '#..#...', '....#..', '.....#.', '......#'],
+  slight_right: ['...###!', '.....##', '....#.#', '...#..#', '..#....', '.#.....', '#......'],
+  u_turn: ['.####..', '#....#.', '#....#.', '#....#.', '#...###', '#....!.', '#......'],
+  roundabout: ['..###..', '.#...#.', '#..!..#', '.#...#.', '..###..', '...#...', '...#...'],
+  arrive: ['..###..', '.#####.', '##.!.##', '.#####.', '..###..', '...#...', '..###..'],
+};
+
 const SINGLE_GLYPH: Record<MapsNavDirection, string> = {
   straight: '↑',
   left: '←',
@@ -19,17 +34,6 @@ const SINGLE_GLYPH: Record<MapsNavDirection, string> = {
   slight_left: '↖',
   slight_right: '↗',
   u_turn: '↷',
-  roundabout: '◎',
-  arrive: '★',
-};
-
-const COMPACT_GLYPH: Record<MapsNavDirection, string> = {
-  straight: '↑↑↑',
-  left: '←←←',
-  right: '→→→',
-  slight_left: '↖↖',
-  slight_right: '↗↗',
-  u_turn: '↷↷',
   roundabout: '◎',
   arrive: '★',
 };
@@ -105,18 +109,19 @@ export function proximityBar(distanceMeters: number | null, direction: MapsNavDi
 }
 
 export interface MapsNavPreviewData {
-  /** Large single-line header for Nothing Minimalis / Compact / ASCII (e.g. `← 200 M`, `★ TIBA`). */
   heroTitle: string;
   distance: string | null;
   action: string;
-  /** 7-dot Nothing proximity progress bar (`●●●●○○○`) for Nothing Minimalis style. */
+  /** 7x7 Nothing dot-matrix rows for default `nothing` notification style. */
+  matrix: readonly string[] | null;
+  /** 7-dot proximity progress bar (`●●●●○○○`) for `compact` minimal style. */
   progressBar: string | null;
   road: string;
   /** 5x5 proportional Unicode block arrow lines for `block` style. */
   textLines: readonly string[] | null;
 }
 
-/** Builds the Band 10 notification preview matching Nothing Minimalis, Block, Compact, or ASCII style. */
+/** Builds the Band 10 notification preview matching Nothing 7x7 Dot-Matrix, Minimal, Block, or ASCII style. */
 export function buildMapsNavPreview(
   direction: MapsNavDirection,
   style: MapsNavStyle,
@@ -130,12 +135,25 @@ export function buildMapsNavPreview(
   const road = isId ? 'Jl. Jend. Sudirman' : 'Sudirman St';
 
   if (style === 'nothing') {
+    return {
+      heroTitle: distance ?? (isId ? 'TIBA' : 'ARRIVED'),
+      distance,
+      action,
+      matrix: NOTHING_MATRIX[direction],
+      progressBar: null,
+      road,
+      textLines: null,
+    };
+  }
+
+  if (style === 'compact') {
     const glyph = SINGLE_GLYPH[direction];
     const heroTitle = isArrive ? `${glyph} ${isId ? 'TIBA' : 'ARRIVED'}` : `${glyph} ${distance}`;
     return {
       heroTitle,
       distance,
       action,
+      matrix: null,
       progressBar: proximityBar(distanceMeters, direction),
       road,
       textLines: null,
@@ -147,19 +165,21 @@ export function buildMapsNavPreview(
       heroTitle: distance ? `${distance} · ${action}` : action,
       distance,
       action,
+      matrix: null,
       progressBar: null,
       road,
       textLines: BLOCK_MATRIX[direction],
     };
   }
 
-  const banner = style === 'compact' ? COMPACT_GLYPH[direction] : ASCII_GLYPH[direction];
-  const bannerAction = style === 'ascii' ? action.replace(/·/g, '-') : action;
+  const banner = ASCII_GLYPH[direction];
+  const bannerAction = action.replace(/·/g, '-');
   const heroTitle = isArrive ? `${banner} ${bannerAction}` : `${banner} ${distance}`;
   return {
     heroTitle,
     distance,
     action: bannerAction,
+    matrix: null,
     progressBar: null,
     road,
     textLines: null,

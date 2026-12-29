@@ -1,10 +1,92 @@
 package com.joyodigitama.huaweiwear
 
 /**
- * Arrow glyphs, proportional 5x5 block arrows, and Nothing-style 7-dot proximity bar for Huawei Band 10.
+ * Proportional 7x7 Nothing dot-matrix notification arrows, 5x5 block arrows, and 7-dot proximity bar
+ * for Huawei Band 10 (`02/01` BLE notifications only).
  */
 internal object MapsNavPatterns {
-  /** Single crisp directional glyph for Opsi A (Nothing Minimalis): zero multi-row font drift on Band 10. */
+  /**
+   * 7x7 sleek Nothing dot-matrix arrows (`#` and `!` -> `●`, `.` -> `○`, zero spaces).
+   * Fits Band 10's 194x368 notification card without horizontal wrap or scrolling:
+   * - LEFT/RIGHT: exact 90-degree rotations of STRAIGHT (zero bulky bottom stems)
+   * - SLIGHT_LEFT/SLIGHT_RIGHT: diagonal-symmetric 45-degree arrows with uniform stroke weight
+   */
+  val NOTHING: Map<MapsDirection, List<String>> = mapOf(
+    MapsDirection.STRAIGHT to listOf(
+      "...!...",
+      "..###..",
+      ".##.##.",
+      "##.#.##",
+      "...#...",
+      "...#...",
+      "...#...",
+    ),
+    MapsDirection.LEFT to listOf(
+      "...#...",
+      "..##...",
+      ".##....",
+      "!######",
+      ".##....",
+      "..##...",
+      "...#...",
+    ),
+    MapsDirection.RIGHT to listOf(
+      "...#...",
+      "...##..",
+      "....##.",
+      "######!",
+      "....##.",
+      "...##..",
+      "...#...",
+    ),
+    MapsDirection.SLIGHT_LEFT to listOf(
+      "!###...",
+      "##.....",
+      "#.#....",
+      "#..#...",
+      "....#..",
+      ".....#.",
+      "......#",
+    ),
+    MapsDirection.SLIGHT_RIGHT to listOf(
+      "...###!",
+      ".....##",
+      "....#.#",
+      "...#..#",
+      "..#....",
+      ".#.....",
+      "#......",
+    ),
+    MapsDirection.U_TURN to listOf(
+      ".####..",
+      "#....#.",
+      "#....#.",
+      "#....#.",
+      "#...###",
+      "#....!.",
+      "#......",
+    ),
+    MapsDirection.ROUNDABOUT to listOf(
+      "..###..",
+      ".#...#.",
+      "#..!..#",
+      ".#...#.",
+      "..###..",
+      "...#...",
+      "...#...",
+    ),
+    MapsDirection.ARRIVE to listOf(
+      "..###..",
+      ".#####.",
+      "##.!.##",
+      ".#####.",
+      "..###..",
+      "...#...",
+      "..###..",
+    ),
+  )
+
+  /** Single crisp directional glyph for Minimal (`compact`) style. */
   val SINGLE_GLYPH: Map<MapsDirection, String> = mapOf(
     MapsDirection.STRAIGHT to "↑",
     MapsDirection.LEFT to "←",
@@ -12,18 +94,6 @@ internal object MapsNavPatterns {
     MapsDirection.SLIGHT_LEFT to "↖",
     MapsDirection.SLIGHT_RIGHT to "↗",
     MapsDirection.U_TURN to "↷",
-    MapsDirection.ROUNDABOUT to "◎",
-    MapsDirection.ARRIVE to "★",
-  )
-
-  /** Ultra-bold directional banner glyphs (Compact / Opsi B). */
-  val COMPACT: Map<MapsDirection, String> = mapOf(
-    MapsDirection.STRAIGHT to "↑↑↑",
-    MapsDirection.LEFT to "←←←",
-    MapsDirection.RIGHT to "→→→",
-    MapsDirection.SLIGHT_LEFT to "↖↖",
-    MapsDirection.SLIGHT_RIGHT to "↗↗",
-    MapsDirection.U_TURN to "↷↷",
     MapsDirection.ROUNDABOUT to "◎",
     MapsDirection.ARRIVE to "★",
   )

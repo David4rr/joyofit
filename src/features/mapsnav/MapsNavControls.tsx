@@ -27,8 +27,8 @@ export function MapsNavControls({
   const styleOptions = useMemo<{ value: MapsNavStyle; label: string }[]>(
     () => [
       { value: 'nothing', label: t('mapsNav.styles.nothing') },
-      { value: 'block', label: t('mapsNav.styles.block') },
       { value: 'compact', label: t('mapsNav.styles.compact') },
+      { value: 'block', label: t('mapsNav.styles.block') },
       { value: 'ascii', label: t('mapsNav.styles.ascii') },
     ],
     [t],

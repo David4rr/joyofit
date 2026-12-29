@@ -975,16 +975,16 @@
   "mapsNav": {
     "title": "Google Maps navigation",
     "rowTitle": "Google Maps navigation",
-    "rowSubtitle": "Nothing Minimalis turn cues (7-dot proximity bar) for Huawei Bands",
-    "intro": "Reads active Google Maps navigation notifications and sends crisp turn arrows, distance, a Nothing-style 7-dot proximity bar, and street names straight to your Band over Bluetooth — no Huawei Health and no watch GPS required.",
+    "rowSubtitle": "Nothing 7×7 dot-matrix turn notifications + vibration for Huawei Bands",
+    "intro": "Reads active Google Maps navigation notifications and sends symmetric 7×7 Nothing dot-matrix turn arrows, distance, and street names straight to your Band as auto-opening notifications + vibration over Bluetooth — no Huawei Health and no watch GPS required.",
     "enable": "Relay Google Maps turns",
     "enableHint": "Works even when ordinary chat notifications are switched off",
     "previewTitle": "Band 10 preview & test",
     "styleLabel": "Notification style",
     "styles": {
       "nothing": "Nothing",
+      "compact": "Minimal",
       "block": "Block",
-      "compact": "Banner",
       "ascii": "ASCII"
     },
     "cadenceLabel": "Vibration cadence",
@@ -1010,7 +1010,7 @@
     "connectFirst": "Connect your Band first to test how the cue looks on your wrist.",
     "needsNewerBuild": "Google Maps navigation relay needs a newer Android build of JoyoFit.",
     "iosUnavailable": "iOS does not let apps read Google Maps notifications from another app, so this feature is Android only.",
-    "details": "Nothing Minimalis uses a single crisp arrow glyph (← → ↑ ↖ ↗ ↷ ◎ ★), large distance, and a single-row 7-dot proximity bar (●●●●○○○) that fills up as you approach the turn — zero multi-row drift on Band 10's proportional font. Each turn sends with a fresh key so Band 10 opens the card without tapping, while clearing the previous turn automatically (02/06). Everything stays on your phone."
+    "details": "Nothing style renders a symmetric 7×7 circular dot-matrix arrow (●/○) directly inside the Band 10 notification card without replacing your watch face. Minimal style offers a single-line header (← 200 M) with a 7-dot proximity bar. Each turn sends with a fresh key first and clears the prior cue afterwards (02/06) so Band 10 opens the full card without tapping. Everything stays on your phone."
   },
   "quickReplies": {
     "title": "Quick replies",

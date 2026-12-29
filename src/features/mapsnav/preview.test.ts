@@ -4,12 +4,36 @@ import {
   BLOCK_MATRIX,
   buildMapsNavPreview,
   MAPS_NAV_DIRECTIONS,
+  NOTHING_MATRIX,
   proximityBar,
 } from './preview';
 import type { MapsNavStyle } from '@/wear';
 
 describe('mapsnav preview', () => {
-  it('defines proportional 5x5 block arrows with vertical symmetry on left/right (no bulky bottom)', () => {
+  it('defines strict 7x7 proportional Nothing dot-matrix arrows without bulky bottoms', () => {
+    for (const dir of MAPS_NAV_DIRECTIONS) {
+      const rows = NOTHING_MATRIX[dir];
+      expect(rows.length).toBe(7);
+      for (const row of rows) {
+        expect(row.length).toBe(7);
+        expect(/^[#!.]+$/.test(row)).toBe(true);
+      }
+    }
+    // Left and right are vertically symmetric and horizontal mirrors.
+    for (let r = 0; r < 7; r += 1) {
+      expect(NOTHING_MATRIX.left[r]).toBe(NOTHING_MATRIX.left[6 - r]);
+      expect(NOTHING_MATRIX.left[r].split('').reverse().join('')).toBe(NOTHING_MATRIX.right[r]);
+    }
+    // Slight left and slight right are diagonal-symmetric and horizontal mirrors.
+    for (let r = 0; r < 7; r += 1) {
+      expect(NOTHING_MATRIX.slight_left[r].split('').reverse().join('')).toBe(NOTHING_MATRIX.slight_right[r]);
+      for (let c = 0; c < 7; c += 1) {
+        expect(NOTHING_MATRIX.slight_left[r][c]).toBe(NOTHING_MATRIX.slight_left[c][r]);
+      }
+    }
+  });
+
+  it('defines proportional 5x5 block arrows with vertical symmetry on left/right', () => {
     for (const dir of MAPS_NAV_DIRECTIONS) {
       const rows = BLOCK_MATRIX[dir];
       expect(rows.length).toBe(5);
@@ -18,7 +42,6 @@ describe('mapsnav preview', () => {
         expect(row.length).toBe(6);
       }
     }
-    // Left and right arrows are vertically symmetric (row 0 == row 4, row 1 == row 3).
     expect(BLOCK_MATRIX.left[0]).toBe(BLOCK_MATRIX.left[4]);
     expect(BLOCK_MATRIX.left[1]).toBe(BLOCK_MATRIX.left[3]);
     expect(BLOCK_MATRIX.right[0]).toBe(BLOCK_MATRIX.right[4]);
@@ -38,8 +61,8 @@ describe('mapsnav preview', () => {
     expect(proximityBar(-5, 'left')).toBeNull();
   });
 
-  it('builds localized Nothing Minimalis, Block, Banner, and ASCII previews for every maneuver', () => {
-    const styles: MapsNavStyle[] = ['nothing', 'block', 'compact', 'ascii'];
+  it('builds localized Nothing 7x7, Minimal, Block, and ASCII notification previews for every maneuver', () => {
+    const styles: MapsNavStyle[] = ['nothing', 'compact', 'block', 'ascii'];
     for (const style of styles) {
       for (const dir of MAPS_NAV_DIRECTIONS) {
         const idPreview = buildMapsNavPreview(dir, style, 'id');
@@ -48,8 +71,11 @@ describe('mapsnav preview', () => {
         expect(enPreview.road).toBe('Sudirman St');
 
         if (style === 'nothing') {
+          expect(idPreview.matrix?.length).toBe(7);
+          expect(idPreview.progressBar).toBeNull();
+        } else if (style === 'compact') {
           expect(idPreview.progressBar?.length).toBe(7);
-          expect(idPreview.textLines).toBeNull();
+          expect(idPreview.matrix).toBeNull();
         } else if (style === 'block') {
           expect(idPreview.textLines?.length).toBe(5);
         } else if (style === 'ascii') {
@@ -59,12 +85,5 @@ describe('mapsnav preview', () => {
         }
       }
     }
-  });
-
-  it('formats arrive maneuver cleanly for Nothing Minimalis', () => {
-    const arrive = buildMapsNavPreview('arrive', 'nothing', 'id');
-    expect(arrive.heroTitle).toBe('★ TIBA');
-    expect(arrive.action).toBe('TIBA · TUJUAN');
-    expect(arrive.progressBar).toBe('●●●●●●●');
   });
 });

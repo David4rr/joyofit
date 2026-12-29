@@ -3,12 +3,12 @@ package com.joyodigitama.huaweiwear
 import java.util.Locale
 
 /**
- * Formats parsed Google Maps instructions for narrow Huawei Band displays (Band 10: 194x368).
+ * Formats parsed Google Maps instructions for narrow Huawei Band notification cards (Band 10: 194x368).
  *
- * Default style is `NOTHING` (Opsi A — Nothing Minimalis):
- * - Title: crisp built-in arrow + uppercase distance (`← 200 M`, `★ TIBA`)
- * - Body: uppercase maneuver label + single-row 7-dot proximity progress bar (`●●●●○○○`) + road name.
- * Using single-row dots eliminates proportional-font column drift while keeping a stark Nothing feel.
+ * Default style is `NOTHING`:
+ * - Title: uppercase distance + maneuver (`200 M · BELOK KIRI`, `TIBA · TUJUAN`)
+ * - Body: proportional 7x7 Nothing circular dot-matrix arrow (`●`/`○`, zero spaces) + street name.
+ * `COMPACT` offers the single-line minimal card (`← 200 M`, maneuver label, 7-dot proximity bar, street).
  */
 internal object MapsNavFormatter {
   fun format(
@@ -24,14 +24,33 @@ internal object MapsNavFormatter {
     val dist = nav.distanceText?.uppercase(Locale.ROOT)
 
     return when (style) {
-      MapsNavStyle.NOTHING -> formatNothingMinimal(nav, label, dist, isIndonesian, contentLength)
-      MapsNavStyle.COMPACT -> formatBanner(nav, MapsNavPatterns.COMPACT.getValue(nav.direction), label, dist, contentLength, ascii = false)
-      MapsNavStyle.ASCII -> formatBanner(nav, MapsNavPatterns.ASCII.getValue(nav.direction), label, dist, contentLength, ascii = true)
+      MapsNavStyle.NOTHING -> formatNothingDotMatrix(nav, label, dist, contentLength)
+      MapsNavStyle.COMPACT -> formatMinimalBar(nav, label, dist, isIndonesian, contentLength)
       MapsNavStyle.BLOCK -> formatBlock(nav, label, dist, contentLength)
+      MapsNavStyle.ASCII -> formatBanner(nav, MapsNavPatterns.ASCII.getValue(nav.direction), label, dist, contentLength, ascii = true)
     }
   }
 
-  private fun formatNothingMinimal(
+  private fun formatNothingDotMatrix(
+    nav: ParsedMapsNav,
+    label: String,
+    dist: String?,
+    contentLength: Int,
+  ): FormattedMapsAlert {
+    val title = when {
+      nav.direction == MapsDirection.ARRIVE -> label
+      dist != null -> "$dist · $label"
+      else -> label
+    }
+    val matrix = MapsNavPatterns.NOTHING.getValue(nav.direction).joinToString("\n") { row ->
+      buildString(row.length) {
+        for (ch in row) append(if (ch == '#' || ch == '!') '●' else '○')
+      }
+    }
+    return FormattedMapsAlert(title = title, body = assembleBody(matrix, nav.road, contentLength))
+  }
+
+  private fun formatMinimalBar(
     nav: ParsedMapsNav,
     label: String,
     dist: String?,
@@ -96,7 +115,7 @@ internal object MapsNavFormatter {
     return FormattedMapsAlert(title = title, body = assembleBody(visual, nav.road, contentLength))
   }
 
-  /** Preserves the header/progress bar intact and clips only the trailing street name when constrained. */
+  /** Preserves the arrow matrix/bar intact and clips only the trailing street name when constrained. */
   private fun assembleBody(core: String, road: String, contentLength: Int, ascii: Boolean = false): String {
     if (road.isEmpty()) return core
     val full = "$core\n$road"
