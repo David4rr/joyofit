@@ -41,6 +41,8 @@ internal class NotificationForwarder(
 
   /** Notification key -> hash of what was last sent for it; identical reposts are dropped. */
   private val lastSent = HashMap<String, Int>()
+  /** Last Google Maps turn-by-turn alert sent to the band, so it can be replaced/cleared cleanly. */
+  private var lastNavSpec: WatchNotification? = null
   private var nextId = 1
   private var msgId: Short = 0
 
@@ -110,6 +112,47 @@ internal class NotificationForwarder(
     }
     if (spec == null) return
     scope.launch { remove(spec) }
+  }
+
+  /** Watch-reported maximum notification body length, or 0 when disconnected / unreported. */
+  fun currentContentLength(): Int = link.handle()?.notificationState?.contentLength ?: 0
+
+  /**
+   * Sends a Google Maps turn-by-turn alert directly over BLE `02/01`. Replaces the previous turn
+   * alert via `02/06` when supported so navigation cues do not pile up on the band.
+   */
+  suspend fun sendNavigationAlert(title: String, body: String): Boolean {
+    val previous: WatchNotification?
+    val spec: WatchNotification
+    synchronized(lock) {
+      previous = lastNavSpec
+      spec = WatchNotification(
+        id = nextId++,
+        key = MAPS_NAV_KEY,
+        sourceAppId = MapsNavRelay.GOOGLE_MAPS_PACKAGE,
+        sourceName = MAPS_NAV_SOURCE_NAME,
+        title = sanitize(title),
+        body = sanitize(body),
+        channelId = null,
+        category = Notification.CATEGORY_NAVIGATION,
+        whenMs = System.currentTimeMillis(),
+        isEmail = false,
+      )
+    }
+    if (previous != null) remove(previous)
+    val ok = send(spec)
+    if (ok) synchronized(lock) { lastNavSpec = spec }
+    return ok
+  }
+
+  /** Removes the active Google Maps turn alert on the watch when navigation ends. */
+  suspend fun clearNavigationAlert() {
+    val previous = synchronized(lock) {
+      val existing = lastNavSpec
+      lastNavSpec = null
+      existing
+    } ?: return
+    remove(previous)
   }
 
   /**
@@ -189,6 +232,7 @@ internal class NotificationForwarder(
       LinkState.DISCONNECTED -> {
         detach()
         actionCache.clear()
+        synchronized(lock) { lastNavSpec = null }
       }
       else -> Unit
     }
@@ -320,3 +364,5 @@ internal class NotificationForwarder(
 
 /** The sender name the watch shows above JoyoFit's own alerts. */
 private const val ALERT_SOURCE_NAME = "JoyoFit"
+private const val MAPS_NAV_KEY = "joyofit:maps-nav"
+private const val MAPS_NAV_SOURCE_NAME = "Maps"

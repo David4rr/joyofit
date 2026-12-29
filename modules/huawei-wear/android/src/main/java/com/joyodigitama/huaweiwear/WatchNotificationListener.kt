@@ -19,6 +19,7 @@ class WatchNotificationListener : NotificationListenerService() {
     dispatchNotificationPosted(
       sbn = sbn,
       isVoipCall = runtime.voipCalls::onPosted,
+      isMapsNav = runtime.mapsNav::onPosted,
       onMedia = runtime.mediaControl::onNotificationPosted,
       onForward = runtime.forwarder::onPosted,
     )
@@ -27,6 +28,7 @@ class WatchNotificationListener : NotificationListenerService() {
   override fun onNotificationRemoved(sbn: StatusBarNotification) {
     val runtime = WearRuntime.get(this)
     runtime.voipCalls.onRemoved(sbn)
+    runtime.mapsNav.onRemoved(sbn)
     runtime.mediaControl.onNotificationRemoved(sbn)
     runtime.forwarder.onRemoved(sbn)
   }
@@ -35,11 +37,14 @@ class WatchNotificationListener : NotificationListenerService() {
 internal fun dispatchNotificationPosted(
   sbn: StatusBarNotification,
   isVoipCall: (StatusBarNotification) -> Boolean,
+  isMapsNav: (StatusBarNotification) -> Boolean = { false },
   onMedia: (StatusBarNotification) -> Unit,
   onForward: (StatusBarNotification) -> Unit,
 ) {
   // Call notifications (VoIP) ring the watch as calls and are never forwarded as ordinary notifications.
   if (isVoipCall(sbn)) return
+  // Google Maps turn-by-turn cues are throttled and formatted for the band, not forwarded raw.
+  if (isMapsNav(sbn)) return
   // Record active media session token if present, but never drop or intercept the notification.
   onMedia(sbn)
   onForward(sbn)

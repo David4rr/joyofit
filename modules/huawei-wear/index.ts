@@ -12,6 +12,7 @@ export * from './src/HuaweiWearP2p.types';
 export * from './src/HuaweiWearRoutes.types';
 export * from './src/HuaweiWearOfflineMaps.types';
 export * from './src/HuaweiWearWatchNav.types';
+export * from './src/HuaweiWearMapsNav.types';
 export * from './src/HuaweiWearQuickReplies.types';
 export * from './src/HuaweiWearImport.types';
 export * from './src/HuaweiWearFamily.types';

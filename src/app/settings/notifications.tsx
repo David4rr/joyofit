@@ -30,8 +30,17 @@ export default function NotificationsSettingsScreen() {
           title={t('index.rows.notificationApps.title')}
           subtitle={isIos ? t(hasNative('getNotificationFilter') ? 'index.rows.notificationApps.subtitleIosFilter' : 'index.rows.notificationApps.subtitleIos') : t('index.rows.notificationApps.subtitle')}
           onPress={() => router.push('/settings/notification-apps')}
-          style={groupedRowStyle(theme, 0, 1)}
+          style={groupedRowStyle(theme, 0, isIos ? 1 : 2)}
         />
+        {!isIos ? (
+          <NavRow
+            icon="navigate"
+            title={t('mapsNav.rowTitle')}
+            subtitle={t('mapsNav.rowSubtitle')}
+            onPress={() => router.push('/settings/maps-nav')}
+            style={groupedRowStyle(theme, 1, 2)}
+          />
+        ) : null}
       </View>
       {quickReplies ? (
         <View>

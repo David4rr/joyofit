@@ -205,6 +205,21 @@ export const SETTINGS_INDEX: readonly SettingsScreenEntry[] = [
     needsWatch: true,
     terms: ['whatsapp', 'wa', 'instagram', 'telegram'],
   },
+  {
+    id: 'maps-nav',
+    href: '/settings/maps-nav',
+    titleKey: 'settings:screens.mapsNav',
+    path: [WATCH_SETTINGS, 'settings:screens.notifications'],
+    icon: 'navigate',
+    os: 'android',
+    needsWatch: true,
+    labels: [
+      'settings:mapsNav.enable',
+      'settings:mapsNav.styleLabel',
+      'settings:mapsNav.cadenceLabel',
+    ],
+    terms: ['google maps', 'gmaps', 'g-nav', 'gnav', 'navigasi', 'navigation', 'band', 'band 10', 'nothing', 'motor', 'driver', 'belok', 'turn'],
+  },
   { id: 'quick-replies', href: '/settings/quick-replies', titleKey: 'settings:screens.quickReplies', path: [WATCH_SETTINGS, 'settings:screens.notifications'], icon: 'chatbubble-ellipses', needsWatch: true, terms: ['balas', 'reply'] },
   {
     id: 'weather',

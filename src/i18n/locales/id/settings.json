@@ -3,6 +3,7 @@
     "quickReplies": "Balasan cepat",
     "sync": "Sinkron & latar belakang",
     "notifications": "Notifikasi & panggilan",
+    "mapsNav": "Navigasi Google Maps",
     "notificationApps": "Aplikasi notifikasi",
     "weather": "Cuaca",
     "safety": "Keselamatan",
@@ -954,6 +955,46 @@
     "keep": "Simpan terpisah",
     "delete": "Hapus data lama dari HP ini",
     "signOut": "Keluar lagi"
+  },
+  "mapsNav": {
+    "title": "Navigasi Google Maps",
+    "rowTitle": "Navigasi Google Maps",
+    "rowSubtitle": "Petunjuk belok ala Nothing dot-matrix untuk Huawei Band",
+    "intro": "Membaca notifikasi navigasi aktif dari Google Maps lalu mengirim panah belok, jarak, dan nama jalan langsung ke Band lewat Bluetooth — tanpa Huawei Health dan tanpa perlu GPS di Band.",
+    "enable": "Teruskan petunjuk Google Maps",
+    "enableHint": "Tetap jalan walau notifikasi chat biasa dimatikan",
+    "previewTitle": "Pratinjau layar Band 10",
+    "styleLabel": "Gaya panah di Band",
+    "styles": {
+      "nothing": "Nothing",
+      "block": "Blok",
+      "compact": "Ringkas",
+      "ascii": "ASCII"
+    },
+    "cadenceLabel": "Frekuensi getaran belokan",
+    "cadence": {
+      "essential": "Hemat (500/200/50 m)",
+      "frequent": "Sering (+100 m)",
+      "essentialHint": "Bergetar saat arah berubah serta di jarak 500 m, 200 m, dan 50 m sebelum belok. Paling nyaman untuk berkendara motor.",
+      "frequentHint": "Menambah pengingat di jarak 100 m sebelum belokan padat atau gang sempit."
+    },
+    "directions": {
+      "left": "Kiri",
+      "right": "Kanan",
+      "straight": "Lurus",
+      "slight_left": "Serong kiri",
+      "slight_right": "Serong kanan",
+      "u_turn": "Putar balik",
+      "roundabout": "Bundaran",
+      "arrive": "Tujuan"
+    },
+    "testButton": "Tes kirim ke Band",
+    "testSent": "Contoh petunjuk terkirim ke Band. Cek tampilan panahnya di layar Band kamu.",
+    "testNotConnected": "Band belum tersambung atau tidak mendukung notifikasi.",
+    "connectFirst": "Sambungkan Band dulu untuk mengetes tampilan langsung di pergelangan tangan.",
+    "needsNewerBuild": "Fitur navigasi Google Maps membutuhkan build Android JoyoFit yang lebih baru.",
+    "iosUnavailable": "iOS tidak mengizinkan aplikasi membaca notifikasi Google Maps dari aplikasi lain, jadi fitur ini hanya tersedia di Android.",
+    "details": "Gaya Nothing memakai grid titik lingkaran 6×7 (●/○) tanpa spasi awal supaya tidak bergeser di layar Huawei Band 10 (194×368). JoyoFit otomatis menghapus kartu belokan lama saat belokan baru muncul dan saat navigasi selesai (pada perangkat yang mendukung hapus notifikasi satuan). Semua proses berjalan lokal di ponsel; data rute tidak dikirim ke internet."
   },
   "quickReplies": {
     "title": "Balasan cepat",

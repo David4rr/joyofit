@@ -26,18 +26,39 @@ class WatchNotificationListenerTest {
   @Test
   fun voipCallNotificationReturnsEarlyWithoutForwardingOrTouchingMedia() {
     val sbn = fakeSbn()
+    var mapsNavCalled = false
     var mediaCalled = false
     var forwardCalled = false
 
     dispatchNotificationPosted(
       sbn = sbn,
       isVoipCall = { true },
+      isMapsNav = { mapsNavCalled = true; false },
       onMedia = { mediaCalled = true },
       onForward = { forwardCalled = true },
     )
 
+    assertFalse("VoIP calls must take priority over maps navigation relay", mapsNavCalled)
     assertFalse("VoIP calls must not reach media control", mediaCalled)
     assertFalse("VoIP calls must not be forwarded as ordinary notifications", forwardCalled)
+  }
+
+  @Test
+  fun mapsNavNotificationReturnsEarlyWithoutForwardingOrTouchingMedia() {
+    val sbn = fakeSbn()
+    var mediaCalled = false
+    var forwardCalled = false
+
+    dispatchNotificationPosted(
+      sbn = sbn,
+      isVoipCall = { false },
+      isMapsNav = { true },
+      onMedia = { mediaCalled = true },
+      onForward = { forwardCalled = true },
+    )
+
+    assertFalse("Maps nav alerts must not touch media control", mediaCalled)
+    assertFalse("Maps nav alerts must not be forwarded raw", forwardCalled)
   }
 
   @Test
@@ -49,6 +70,7 @@ class WatchNotificationListenerTest {
     dispatchNotificationPosted(
       sbn = sbn,
       isVoipCall = { false },
+      isMapsNav = { false },
       onMedia = { capturedMediaSbn = it },
       onForward = { capturedForwardSbn = it },
     )

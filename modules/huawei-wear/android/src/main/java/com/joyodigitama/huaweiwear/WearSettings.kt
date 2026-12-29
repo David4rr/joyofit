@@ -85,6 +85,19 @@ internal class WearSettings(context: Context) {
     get() = prefs.getBoolean(KEY_NOTIFICATIONS, false)
     set(value) = prefs.edit().putBoolean(KEY_NOTIFICATIONS, value).apply()
 
+  /** Google Maps turn-by-turn notification relay for Huawei Bands and Watches (off by default). */
+  var mapsNavConfig: MapsNavConfig
+    get() = MapsNavConfig(
+      enabled = prefs.getBoolean(KEY_MAPS_NAV_ENABLED, false),
+      style = MapsNavStyle.fromWire(prefs.getString(KEY_MAPS_NAV_STYLE, null)) ?: MapsNavStyle.NOTHING,
+      cadence = MapsNavCadence.fromWire(prefs.getString(KEY_MAPS_NAV_CADENCE, null)) ?: MapsNavCadence.ESSENTIAL,
+    )
+    set(value) = prefs.edit()
+      .putBoolean(KEY_MAPS_NAV_ENABLED, value.enabled)
+      .putString(KEY_MAPS_NAV_STYLE, value.style.wire)
+      .putString(KEY_MAPS_NAV_CADENCE, value.cadence.wire)
+      .apply()
+
   /** The once-a-day morning summary notification (off by default). */
   var morningSummaryEnabled: Boolean
     get() = prefs.getBoolean(KEY_MORNING_SUMMARY, false)
@@ -237,6 +250,9 @@ internal class WearSettings(context: Context) {
     private const val KEY_HUAWEI_ACCOUNT = "huawei_account_id"
     private const val KEY_GB_CAPABILITIES = "gadgetbridge_capabilities"
     private const val KEY_NOTIFICATIONS = "notifications_enabled"
+    private const val KEY_MAPS_NAV_ENABLED = "maps_nav_enabled"
+    private const val KEY_MAPS_NAV_STYLE = "maps_nav_style"
+    private const val KEY_MAPS_NAV_CADENCE = "maps_nav_cadence"
     private const val KEY_MORNING_SUMMARY = "morning_summary_enabled"
     private const val KEY_MORNING_SUMMARY_DAY = "morning_summary_day"
     private const val KEY_APPS_ON = "notification_apps_on"

@@ -62,6 +62,7 @@ import type {
   OfflineMapSendResult,
 } from './HuaweiWearOfflineMaps.types';
 import type { WatchNavConfig, WatchNavStatus } from './HuaweiWearWatchNav.types';
+import type { MapsNavConfigUpdate, MapsNavDirection, MapsNavStatus } from './HuaweiWearMapsNav.types';
 import type { WatchMusicInfo, WatchMusicList, WatchMusicStatus, WatchSongDeleteResult, WatchSongUploadResult } from './HuaweiWearMusic.types';
 
 declare class HuaweiWearModule extends NativeModule<HuaweiWearModuleEvents> {
@@ -275,6 +276,22 @@ declare class HuaweiWearModule extends NativeModule<HuaweiWearModuleEvents> {
   answerNotificationFilterTest(shown: boolean): Promise<NotificationFilterTest>;
   /** iOS only: ends a running test and switches the app back (leaving the screen; the native side also does it when the app goes to the background). */
   cancelNotificationFilterTest(): Promise<void>;
+
+  /**
+   * Android only: Google Maps turn-by-turn notification relay settings and link status (`MapsNavRelay.kt`).
+   * On iOS returns disabled defaults (`enabled: false`, `connected: false`). Gate on `hasNative('getMapsNavConfig')`.
+   */
+  getMapsNavConfig(): MapsNavStatus;
+  /**
+   * Android only (no-op on iOS): stores the Google Maps relay switch, Band arrow style and vibration cadence.
+   * Rejects `ERR_INVALID_ARGUMENT` for unknown `style` or `cadence`. Gate on `hasNative('setMapsNavConfig')`.
+   */
+  setMapsNavConfig(config: MapsNavConfigUpdate): Promise<void>;
+  /**
+   * Android only (resolves false on iOS): sends one sample Google Maps turn alert in the saved style to the connected
+   * band/watch so the wearer can check arrow alignment before riding. Gate on `hasNative('testMapsNavAlert')`.
+   */
+  testMapsNavAlert(direction: MapsNavDirection): Promise<boolean>;
 
   /** The stored profile, or null if the user never saved one (nothing is sent to the watch then). */
   getUserProfile(): UserProfile | null;

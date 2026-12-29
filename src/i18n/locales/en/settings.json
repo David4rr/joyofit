@@ -3,6 +3,7 @@
     "quickReplies": "Quick replies",
     "sync": "Sync & background",
     "notifications": "Notifications & calls",
+    "mapsNav": "Google Maps navigation",
     "notificationApps": "Notification apps",
     "weather": "Weather",
     "safety": "Safety",
@@ -970,6 +971,46 @@
     "keep": "Keep separate",
     "delete": "Delete old data from this phone",
     "signOut": "Sign out again"
+  },
+  "mapsNav": {
+    "title": "Google Maps navigation",
+    "rowTitle": "Google Maps navigation",
+    "rowSubtitle": "Nothing-style dot-matrix turn cues for Huawei Bands",
+    "intro": "Reads active Google Maps navigation notifications and sends clean turn arrows, distance, and street names straight to your Band over Bluetooth — no Huawei Health and no watch GPS required.",
+    "enable": "Relay Google Maps turns",
+    "enableHint": "Works even when ordinary chat notifications are switched off",
+    "previewTitle": "Band 10 screen preview",
+    "styleLabel": "Band arrow style",
+    "styles": {
+      "nothing": "Nothing",
+      "block": "Block",
+      "compact": "Compact",
+      "ascii": "ASCII"
+    },
+    "cadenceLabel": "Vibration cadence",
+    "cadence": {
+      "essential": "Essential (500/200/50 m)",
+      "frequent": "Frequent (+100 m)",
+      "essentialHint": "Buzzes when the maneuver changes and at 500 m, 200 m, and 50 m before the turn. Best for riding without constant vibration.",
+      "frequentHint": "Adds an extra 100 m alert for dense intersections and narrow turns."
+    },
+    "directions": {
+      "left": "Left",
+      "right": "Right",
+      "straight": "Straight",
+      "slight_left": "Slight left",
+      "slight_right": "Slight right",
+      "u_turn": "U-turn",
+      "roundabout": "Roundabout",
+      "arrive": "Arrive"
+    },
+    "testButton": "Send test to Band",
+    "testSent": "Test cue sent to your Band. Check how the arrow renders on the wrist.",
+    "testNotConnected": "Band is not connected or does not accept notifications.",
+    "connectFirst": "Connect your Band first to test how the cue looks on your wrist.",
+    "needsNewerBuild": "Google Maps navigation relay needs a newer Android build of JoyoFit.",
+    "iosUnavailable": "iOS does not let apps read Google Maps notifications from another app, so this feature is Android only.",
+    "details": "The Nothing style uses a space-free 6×7 circular dot-matrix (●/○) so Huawei Band 10 firmware never collapses indentation. JoyoFit replaces the previous turn alert automatically and clears it when navigation ends (on bands that support single-notification removal). Everything stays on your phone."
   },
   "quickReplies": {
     "title": "Quick replies",

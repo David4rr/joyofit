@@ -443,6 +443,9 @@ class HuaweiWearModule : Module() {
     // Watch navigation (P2P with JoyoFit's watch app com.joyodigitama.navi; experimental switch) (WatchNavModuleApi.kt, WatchNav.kt).
     watchNavApi { runtime() }
 
+    // Google Maps turn-by-turn notification relay for Huawei Bands and Watches (MapsNavModuleApi.kt, MapsNavRelay.kt).
+    mapsNavApi { runtime() }
+
     // Songs on the watch (service 25 + FileUpload type 2; experimental switch): info, list, upload, cancel, delete (WatchMusicModuleApi.kt, WatchMusic.kt).
     watchMusicApi { runtime() }
 
