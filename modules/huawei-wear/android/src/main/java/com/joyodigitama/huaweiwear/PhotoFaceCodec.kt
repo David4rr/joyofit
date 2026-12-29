@@ -114,23 +114,25 @@ internal object PhotoFaceCodec {
     fun HuaweiTLV.opt(tag: Int): Int? = if (contains(tag)) getAsInteger(tag, 0) else null
     fun HuaweiTLV.optString(tag: Int): String? = if (contains(tag)) getString(tag) else null
     val photos = ArrayList<PhotoSlot>()
-    for (container in tlv.getObjects(0x84)) {
-      for (entry in container.getObjects(0x85)) {
-        val name = entry.optString(0x07)
+    val containers = tlv.getObjects(0x84).ifEmpty { tlv.getObjects(0x82) }
+    for (container in containers) {
+      val entries = container.getObjects(0x85).ifEmpty { container.getObjects(0x83) }
+      for (entry in entries) {
+        val name = entry.optString(0x07) ?: entry.optString(0x05)
         if (name.isNullOrEmpty()) continue
         photos.add(
           PhotoSlot(
-            index = entry.getAsInteger(0x06, photos.size),
+            index = entry.getAsInteger(0x06, entry.getAsInteger(0x04, photos.size)),
             name = name,
-            portPosition = entry.opt(0x0c),
-            portraitMode = entry.opt(0x0d),
-            timeStyle = entry.opt(0x0e),
-            timeColour = entry.optString(0x0f),
-            backgroundColour = entry.optString(0x10),
+            portPosition = entry.opt(0x0c) ?: entry.opt(0x0a),
+            portraitMode = entry.opt(0x0d) ?: entry.opt(0x0b),
+            timeStyle = entry.opt(0x0e) ?: entry.opt(0x0c),
+            timeColour = entry.optString(0x0f) ?: entry.optString(0x0d),
+            backgroundColour = entry.optString(0x10) ?: entry.optString(0x0e),
             timeSize = entry.opt(0x29),
-            smartTime = entry.opt(0x18),
-            smartFont = entry.opt(0x19),
-            smartPosition = entry.opt(0x1a),
+            smartTime = entry.opt(0x18) ?: entry.opt(0x15),
+            smartFont = entry.opt(0x19) ?: entry.opt(0x16),
+            smartPosition = entry.opt(0x1a) ?: entry.opt(0x17),
           ),
         )
       }

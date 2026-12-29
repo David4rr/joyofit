@@ -1,4 +1,4 @@
-import type { MapsNavDirection, MapsNavStyle } from '@/wear';
+import type { MapsNavDirection, MapsNavDisplayMode, MapsNavStyle } from '@/wear';
 
 /** Ordered maneuvers offered in the Band 10 live HUD preview and test sender. */
 export const MAPS_NAV_DIRECTIONS: readonly MapsNavDirection[] = [
@@ -12,83 +12,119 @@ export const MAPS_NAV_DIRECTIONS: readonly MapsNavDirection[] = [
   'arrive',
 ] as const;
 
-/** 6x7 Nothing-style dot-matrix templates (`#` = ● lit, `.` = ○ unlit). Mirrors `MapsNavFormatter.kt`. */
-export const NOTHING_MATRIX: Record<MapsNavDirection, readonly string[]> = {
+/** 9x9 high-precision Nothing Glyph Matrix rendered full-screen via Photo Watch Face (`MapsNavPatterns.FULLSCREEN_GLYPH`). */
+export const FULLSCREEN_NOTHING_MATRIX: Record<MapsNavDirection, readonly string[]> = {
   straight: [
-    '...#...',
-    '..###..',
-    '.#####.',
-    '...#...',
-    '...#...',
-    '...#...',
+    '....!....',
+    '...###...',
+    '..#####..',
+    '.#######.',
+    '##.###.##',
+    '...###...',
+    '...###...',
+    '...###...',
+    '...###...',
   ],
   left: [
-    '..#....',
-    '.##....',
-    '#######',
-    '#######',
-    '.##....',
-    '..#....',
+    '...#.....',
+    '..##.....',
+    '.###.....',
+    '!########',
+    '.########',
+    '..###..##',
+    '...#...##',
+    '.......##',
+    '.......##',
   ],
   right: [
-    '....#..',
-    '....##.',
-    '#######',
-    '#######',
-    '....##.',
-    '....#..',
+    '.....#...',
+    '.....##..',
+    '.....###.',
+    '########!',
+    '########.',
+    '##..###..',
+    '##...#...',
+    '##.......',
+    '##.......',
   ],
   slight_left: [
-    '#####..',
-    '####...',
-    '###....',
-    '##.#...',
-    '#...#..',
-    '.....#.',
+    '!#####...',
+    '######...',
+    '#####....',
+    '####.#...',
+    '###...#..',
+    '##.....#.',
+    '.......##',
+    '.......##',
+    '.......##',
   ],
   slight_right: [
-    '..#####',
-    '...####',
-    '....###',
-    '...#.##',
-    '..#...#',
-    '.#.....',
+    '...#####!',
+    '...######',
+    '....#####',
+    '...#.####',
+    '..#...###',
+    '.#.....##',
+    '##.......',
+    '##.......',
+    '##.......',
   ],
   u_turn: [
-    '.#####.',
-    '#.....#',
-    '#...#.#',
-    '#...###',
-    '#....#.',
-    '#......',
+    '..#####..',
+    '.#######.',
+    '##.....##',
+    '##.....##',
+    '##...####',
+    '##..####!',
+    '##...###.',
+    '##....!..',
+    '##.......',
   ],
   roundabout: [
-    '..###..',
-    '.#...#.',
-    '#..#..#',
-    '.#...#.',
-    '..###..',
-    '...#...',
+    '..#####..',
+    '.##...##.',
+    '##.....##',
+    '##..!..##',
+    '##.....##',
+    '.##...##.',
+    '..#####..',
+    '....#....',
+    '....#....',
   ],
   arrive: [
-    '.#.....',
-    '.#####.',
-    '.#####.',
-    '.#.....',
-    '.#.....',
-    '###....',
+    '..#!!!!!!',
+    '..#!!!!!!',
+    '..#!!!!!!',
+    '..#!!!!!!',
+    '..#......',
+    '..#......',
+    '..#......',
+    '.###.....',
+    '#####....',
   ],
 };
 
+/** Compact 5x5 Nothing notification matrix (`#` = ●, `.` = ○). Mirrors `MapsNavPatterns.NOTHING`. */
+export const NOTHING_MATRIX: Record<MapsNavDirection, readonly string[]> = {
+  straight: ['..#..', '.###.', '#.#.#', '..#..', '..#..'],
+  left: ['..#..', '.##..', '#####', '.##.#', '..#.#'],
+  right: ['..#..', '..##.', '#####', '#.##.', '#.#..'],
+  slight_left: ['####.', '###..', '##.#.', '#...#', '....#'],
+  slight_right: ['.####', '..###', '.#.##', '#...#', '#....'],
+  u_turn: ['.###.', '#...#', '#.#.#', '#..#.', '#....'],
+  roundabout: ['.###.', '#...#', '#.#.#', '#...#', '..#..'],
+  arrive: ['.####', '.####', '.#...', '.#...', '###..'],
+};
+
 const BLOCK_MATRIX: Record<MapsNavDirection, readonly string[]> = {
-  straight: ['·  ▲▲  ', '· ████ ', '·██████', '·  ██  ', '·  ██  ', '·  ██  '],
-  left: ['·  █   ', '· ██   ', '·◀█████', '·◀█████', '· ██   ', '·  █   '],
-  right: ['·   █  ', '·   ██ ', '·█████▶', '·█████▶', '·   ██ ', '·   █  '],
-  slight_left: ['·████  ', '·███   ', '·████  ', '·█  ██ ', '·    ██', '·     █'],
-  slight_right: ['·  ████', '·   ███', '·  ████', '· ██  █', '·██    ', '·█     '],
-  u_turn: ['· ████ ', '·██  ██', '·██  ██', '·██ ▼██', '·██  ▼ ', '·██    '],
-  roundabout: ['· ████ ', '·██  ██', '·██  ██', '· ████ ', '·  ██  ', '·  ██  '],
-  arrive: ['· █████', '· █████', '· █████', '· █    ', '· █    ', '·███   '],
+  straight: ['·  ▲  ', '· ███ ', '·█████', '·  █  ', '·  █  '],
+  left: ['·  █  ', '· ██  ', '·◀████', '· ██ █', '·  █ █'],
+  right: ['·  █  ', '·  ██ ', '·████▶', '·█ ██ ', '·█ █  '],
+  slight_left: ['·████ ', '·███  ', '·██ █ ', '·█   █', '·    █'],
+  slight_right: ['· ████', '·  ███', '· █ ██', '·█   █', '·█    '],
+  u_turn: ['· ███ ', '·█   █', '·█ █▼█', '·█  ▼ ', '·█    '],
+  roundabout: ['· ███ ', '·█   █', '·█ █ █', '·█   █', '·  █  '],
+  arrive: ['· ████', '· ████', '· █   ', '· █   ', '·███  '],
 };
 
 const COMPACT_GLYPH: Record<MapsNavDirection, string> = {
@@ -136,6 +172,7 @@ const LABELS_EN: Record<MapsNavDirection, string> = {
 };
 
 export interface MapsNavPreviewData {
+  fullscreen: boolean;
   distance: string | null;
   action: string;
   road: string;
@@ -143,9 +180,10 @@ export interface MapsNavPreviewData {
   textLines: readonly string[] | null;
 }
 
-/** Builds the Band 10 HUD preview matching the BLE `02/01` payload sent by Kotlin. */
+/** Builds the Band 10 HUD preview matching the full-screen Photo Face bitmap or `02/01` notification. */
 export function buildMapsNavPreview(
   direction: MapsNavDirection,
+  displayMode: MapsNavDisplayMode,
   style: MapsNavStyle,
   locale: string,
 ): MapsNavPreviewData {
@@ -153,13 +191,17 @@ export function buildMapsNavPreview(
   const distance = direction === 'arrive' ? null : '200 M';
   const action = (isId ? LABELS_ID : LABELS_EN)[direction];
   const road = isId ? 'Jl. Jend. Sudirman' : 'Sudirman St';
+  const fullscreen = displayMode !== 'notification';
 
+  if (fullscreen) {
+    return { fullscreen: true, distance, action, road, matrix: FULLSCREEN_NOTHING_MATRIX[direction], textLines: null };
+  }
   if (style === 'nothing') {
-    return { distance, action, road, matrix: NOTHING_MATRIX[direction], textLines: null };
+    return { fullscreen: false, distance, action, road, matrix: NOTHING_MATRIX[direction], textLines: null };
   }
   if (style === 'block') {
-    return { distance, action, road, matrix: null, textLines: BLOCK_MATRIX[direction] };
+    return { fullscreen: false, distance, action, road, matrix: null, textLines: BLOCK_MATRIX[direction] };
   }
   const glyph = style === 'compact' ? COMPACT_GLYPH[direction] : ASCII_GLYPH[direction];
-  return { distance, action, road, matrix: null, textLines: [`${glyph} ${distance ?? action}`] };
+  return { fullscreen: false, distance, action, road, matrix: null, textLines: [`${glyph} ${distance ?? action}`] };
 }

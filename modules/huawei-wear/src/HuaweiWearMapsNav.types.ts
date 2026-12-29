@@ -10,9 +10,17 @@ export type MapsNavDirection =
   | 'arrive';
 
 /**
+ * How navigation cues are shown on Huawei Band 10 / Watch:
+ * - `fullscreen`: full-screen 194x368 Nothing-OS HUD pushed to the Band's Photo Watch Face (`27/09` + `28/xx`).
+ * - `both`: full-screen Photo Watch Face HUD + compact `02/01` notification for wrist vibration cues.
+ * - `notification`: lightweight `02/01` notification alerts only.
+ */
+export type MapsNavDisplayMode = 'fullscreen' | 'both' | 'notification';
+
+/**
  * Arrow rendering style sent in the BLE `02/01` notification body for Huawei Bands:
- * - `nothing`: 6x7 circular dot-matrix (●/○) inspired by Nothing OS — zero leading spaces, aligned on Band 10.
- * - `block`: 6x6 high-contrast Unicode block arrow (█▲▼◀▶) with left dot anchor.
+ * - `nothing`: 5x5 circular dot-matrix (●/○) — zero leading spaces, no wrapping on Band 10.
+ * - `block`: 5x5 high-contrast Unicode block arrow (█▲▼◀▶) with left dot anchor.
  * - `compact`: single-line bold directional arrows (`←←← 200 M`).
  * - `ascii`: 7-bit ASCII chevrons (`<<<`, `>>>`, `^^^`) for legacy band fonts.
  */
@@ -24,6 +32,7 @@ export type MapsNavCadence = 'essential' | 'frequent';
 /** Payload passed to `setMapsNavConfig`. */
 export interface MapsNavConfigUpdate {
   enabled: boolean;
+  displayMode: MapsNavDisplayMode;
   style: MapsNavStyle;
   cadence: MapsNavCadence;
 }
@@ -32,4 +41,5 @@ export interface MapsNavConfigUpdate {
 export interface MapsNavStatus extends MapsNavConfigUpdate {
   connected: boolean;
   watchName: string | null;
+  hasSavedWatchface: boolean;
 }

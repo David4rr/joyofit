@@ -288,10 +288,16 @@ declare class HuaweiWearModule extends NativeModule<HuaweiWearModuleEvents> {
    */
   setMapsNavConfig(config: MapsNavConfigUpdate): Promise<void>;
   /**
-   * Android only (resolves false on iOS): sends one sample Google Maps turn alert in the saved style to the connected
-   * band/watch so the wearer can check arrow alignment before riding. Gate on `hasNative('testMapsNavAlert')`.
+   * Android only (resolves false on iOS): sends one sample Google Maps turn cue in the saved display mode/style to the
+   * connected band/watch so the wearer can check the full-screen Nothing HUD or notification alignment before riding.
+   * Gate on `hasNative('testMapsNavAlert')`.
    */
   testMapsNavAlert(direction: MapsNavDirection): Promise<boolean>;
+  /**
+   * Android only (resolves false on iOS): removes temporary full-screen HUD frames from the Band's Photo Watch Face and
+   * switches back to the watch face active before navigation started. Gate on `hasNative('restoreMapsNavWatchface')`.
+   */
+  restoreMapsNavWatchface(): Promise<boolean>;
 
   /** The stored profile, or null if the user never saved one (nothing is sent to the watch then). */
   getUserProfile(): UserProfile | null;

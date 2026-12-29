@@ -975,12 +975,21 @@
   "mapsNav": {
     "title": "Google Maps navigation",
     "rowTitle": "Google Maps navigation",
-    "rowSubtitle": "Nothing-style dot-matrix turn cues for Huawei Bands",
-    "intro": "Reads active Google Maps navigation notifications and sends clean turn arrows, distance, and street names straight to your Band over Bluetooth — no Huawei Health and no watch GPS required.",
+    "rowSubtitle": "Full-screen Nothing dot-matrix HUD & alerts for Huawei Bands",
+    "intro": "Reads active Google Maps navigation notifications and sends a pixel-precise full-screen Nothing HUD (via Photo Watch Face) and/or wrist buzz alerts straight to your Band over Bluetooth — no Huawei Health and no watch GPS required.",
     "enable": "Relay Google Maps turns",
     "enableHint": "Works even when ordinary chat notifications are switched off",
-    "previewTitle": "Band 10 screen preview",
-    "styleLabel": "Band arrow style",
+    "previewTitle": "Band 10 preview & test",
+    "displayModeLabel": "Band display mode",
+    "displayModes": {
+      "both": "Full + Buzz",
+      "fullscreen": "Full screen",
+      "notification": "Notification",
+      "bothHint": "Shows a full-screen 9×9 Nothing HUD on the Photo Watch Face plus a compact 5×5 alert so the Band buzzes on every turn.",
+      "fullscreenHint": "Fills the entire Band 10 screen with a crisp Nothing dot-matrix HUD (silent, no notification popup); restores your previous watch face when navigation ends.",
+      "notificationHint": "Compact 5×5 BLE notifications only. Fastest and leaves your watch face untouched."
+    },
+    "styleLabel": "Notification arrow style",
     "styles": {
       "nothing": "Nothing",
       "block": "Block",
@@ -1005,12 +1014,14 @@
       "arrive": "Arrive"
     },
     "testButton": "Send test to Band",
-    "testSent": "Test cue sent to your Band. Check how the arrow renders on the wrist.",
-    "testNotConnected": "Band is not connected or does not accept notifications.",
+    "restoreButton": "Restore original watch face",
+    "testSent": "Test cue sent to your Band. Check how it looks on the wrist.",
+    "restoreDone": "HUD frame cleared and original watch face restored.",
+    "testNotConnected": "Band is not connected or does not support this feature.",
     "connectFirst": "Connect your Band first to test how the cue looks on your wrist.",
     "needsNewerBuild": "Google Maps navigation relay needs a newer Android build of JoyoFit.",
     "iosUnavailable": "iOS does not let apps read Google Maps notifications from another app, so this feature is Android only.",
-    "details": "The Nothing style uses a space-free 6×7 circular dot-matrix (●/○) so Huawei Band 10 firmware never collapses indentation. JoyoFit replaces the previous turn alert automatically and clears it when navigation ends (on bands that support single-notification removal). Everything stays on your phone."
+    "details": "Full-screen mode draws a pixel-accurate 9×9 Nothing dot-matrix HUD at your Band's native resolution (194×368 on Band 10) and pushes it to the Gallery / Photo Watch Face without removing your personal photos, then restores your previous watch face when navigation ends. Notification mode uses a compact space-free 5×5 grid so text never wraps. Everything stays on your phone."
   },
   "quickReplies": {
     "title": "Quick replies",

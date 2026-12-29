@@ -16,11 +16,28 @@ internal enum class MapsDirection(val wire: String) {
   }
 }
 
-/** Visual presentation style rendered inside the watch/Band notification body. */
+/** How navigation cues are shown on Huawei Band 10 / Watch. */
+internal enum class MapsNavDisplayMode(val wire: String) {
+  /** Full-screen 194x368 Nothing-OS HUD pushed to the Band's Photo Watch Face (`27/09` + `28/xx`). */
+  FULLSCREEN("fullscreen"),
+  /** Full-screen Photo Watch Face HUD + compact `02/01` notification for wrist vibration cues. */
+  BOTH("both"),
+  /** Lightweight `02/01` notification alerts only (fastest, lowest power, works without a Photo face). */
+  NOTIFICATION("notification");
+
+  val sendsNotification: Boolean get() = this == BOTH || this == NOTIFICATION
+  val sendsFullscreenHud: Boolean get() = this == FULLSCREEN || this == BOTH
+
+  companion object {
+    fun fromWire(value: String?): MapsNavDisplayMode? = entries.firstOrNull { it.wire == value }
+  }
+}
+
+/** Visual presentation style rendered inside the `02/01` notification body. */
 internal enum class MapsNavStyle(val wire: String) {
-  /** Nothing-inspired 6x7 circular dot-matrix (●/○): zero leading spaces, aligned on Band 10. */
+  /** Nothing-inspired 5x5 circular dot-matrix (●/○): zero leading spaces, no wrapping on Band 10. */
   NOTHING("nothing"),
-  /** High-contrast 6x6 Unicode block & triangle arrow (█◢◣◥◤) anchored on the left with `·`. */
+  /** High-contrast 5x5 Unicode block arrow (█▲▼◀▶) anchored on the left with `·`. */
   BLOCK("block"),
   /** Single-line bold directional arrows (←←← 200 M) for minimal vertical footprint. */
   COMPACT("compact"),
@@ -47,6 +64,7 @@ internal enum class MapsNavCadence(val wire: String, val thresholdsMeters: IntAr
 /** Persisted user preferences for Google Maps turn-by-turn relay. */
 internal data class MapsNavConfig(
   val enabled: Boolean = false,
+  val displayMode: MapsNavDisplayMode = MapsNavDisplayMode.BOTH,
   val style: MapsNavStyle = MapsNavStyle.NOTHING,
   val cadence: MapsNavCadence = MapsNavCadence.ESSENTIAL,
 )

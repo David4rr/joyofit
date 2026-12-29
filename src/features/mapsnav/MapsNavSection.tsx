@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
 
 import { appAlert } from '@/components/AppAlert';
 import { AppText } from '@/components/AppText';
@@ -9,24 +8,26 @@ import { ChipRow, type ChipRowItem } from '@/components/ChipRow';
 import { Details } from '@/components/Details';
 import { KeyValue } from '@/components/KeyValue';
 import { Section } from '@/components/Screen';
-import { Segmented } from '@/components/Segmented';
 import { Notice } from '@/components/States';
 import { SwitchRow } from '@/components/SwitchRow';
+import { MapsNavControls } from '@/features/mapsnav/MapsNavControls';
 import { NothingBandPreview } from '@/features/mapsnav/NothingBandPreview';
 import { MAPS_NAV_DIRECTIONS } from '@/features/mapsnav/preview';
 import { useNativeRefresh } from '@/features/settings/useNativeRefresh';
 import { errorMessage } from '@/format';
 import { getLocale } from '@/i18n';
 import { useWatch } from '@/state/WatchProvider';
-import { spacing, useColors } from '@/theme';
-import { hasNative, HuaweiWear, type MapsNavCadence, type MapsNavDirection, type MapsNavStatus, type MapsNavStyle } from '@/wear';
+import { useColors } from '@/theme';
+import { hasNative, HuaweiWear, type MapsNavConfigUpdate, type MapsNavDirection, type MapsNavStatus } from '@/wear';
 
 const DEFAULT_STATUS: MapsNavStatus = {
   enabled: false,
+  displayMode: 'both',
   style: 'nothing',
   cadence: 'essential',
   connected: false,
   watchName: null,
+  hasSavedWatchface: false,
 };
 
 const mapsNavNativeAvailable = () =>
@@ -37,13 +38,17 @@ export function MapsNavSection() {
   const colors = useColors();
   const { linkState } = useWatch();
   const supported = mapsNavNativeAvailable();
+  const canRestore = hasNative('restoreMapsNavWatchface');
   const locale = getLocale();
 
-  const readStatus = useCallback((): MapsNavStatus => (supported ? HuaweiWear.getMapsNavConfig() : DEFAULT_STATUS), [supported]);
+  const readStatus = useCallback(
+    (): MapsNavStatus => (supported ? { ...DEFAULT_STATUS, ...HuaweiWear.getMapsNavConfig() } : DEFAULT_STATUS),
+    [supported],
+  );
   const [access, setAccess] = useState(() => HuaweiWear.getNotificationAccess());
   const [status, setStatus] = useState<MapsNavStatus>(readStatus);
   const [previewDir, setPreviewDir] = useState<MapsNavDirection>('left');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'test' | 'restore' | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,7 +58,7 @@ export function MapsNavSection() {
   }, [readStatus]);
   useNativeRefresh(refresh);
 
-  const save = async (next: Pick<MapsNavStatus, 'enabled' | 'style' | 'cadence'>) => {
+  const save = async (next: MapsNavConfigUpdate) => {
     if (!supported) return;
     setError(null);
     setNote(null);
@@ -67,38 +72,20 @@ export function MapsNavSection() {
     }
   };
 
-  const sendTest = async () => {
-    if (!supported) return;
+  const runAction = async (kind: 'test' | 'restore', fn: () => Promise<boolean>, okMsg: string, failMsg: string) => {
     setError(null);
     setNote(null);
-    setBusy(true);
+    setBusy(kind);
     try {
-      const ok = await HuaweiWear.testMapsNavAlert(previewDir);
-      setNote(ok ? t('mapsNav.testSent') : t('mapsNav.testNotConnected'));
+      setNote((await fn()) ? okMsg : failMsg);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
-      setBusy(false);
+      setBusy(null);
       refresh();
     }
   };
 
-  const styleOptions = useMemo<{ value: MapsNavStyle; label: string }[]>(
-    () => [
-      { value: 'nothing', label: t('mapsNav.styles.nothing') },
-      { value: 'block', label: t('mapsNav.styles.block') },
-      { value: 'compact', label: t('mapsNav.styles.compact') },
-      { value: 'ascii', label: t('mapsNav.styles.ascii') },
-    ],
-    [t],
-  );
-  const cadenceOptions = useMemo<{ value: MapsNavCadence; label: string }[]>(
-    () => [
-      { value: 'essential', label: t('mapsNav.cadence.essential') },
-      { value: 'frequent', label: t('mapsNav.cadence.frequent') },
-    ],
-    [t],
-  );
   const directionChips = useMemo<ChipRowItem[]>(
     () =>
       MAPS_NAV_DIRECTIONS.map((dir) => ({
@@ -120,6 +107,12 @@ export function MapsNavSection() {
   }
 
   const connected = linkState === 'connected' || status.connected;
+  const cfg: MapsNavConfigUpdate = {
+    enabled: status.enabled,
+    displayMode: status.displayMode,
+    style: status.style,
+    cadence: status.cadence,
+  };
 
   return (
     <>
@@ -149,40 +142,55 @@ export function MapsNavSection() {
           hint={access.granted ? t('mapsNav.enableHint') : t('notifications.grantFirst')}
           value={status.enabled}
           disabled={!access.granted}
-          onValueChange={(enabled) => void save({ enabled, style: status.style, cadence: status.cadence })}
+          onValueChange={(enabled) => void save({ ...cfg, enabled })}
         />
       </Section>
 
       <Section title={t('mapsNav.previewTitle')} icon="watch">
         <NothingBandPreview
           direction={previewDir}
+          displayMode={status.displayMode}
           style={status.style}
           locale={locale}
           deviceLabel={status.watchName ?? 'BAND 10'}
           active={status.enabled && access.granted}
         />
         <ChipRow items={directionChips} />
-        <View style={styles.field}>
-          <AppText variant="label" color={colors.mutedForeground}>{t('mapsNav.styleLabel')}</AppText>
-          <Segmented options={styleOptions} value={status.style} onChange={(style) => void save({ enabled: status.enabled, style, cadence: status.cadence })} />
-        </View>
-        <View style={styles.field}>
-          <AppText variant="label" color={colors.mutedForeground}>{t('mapsNav.cadenceLabel')}</AppText>
-          <Segmented options={cadenceOptions} value={status.cadence} onChange={(cadence) => void save({ enabled: status.enabled, style: status.style, cadence })} />
-          <AppText variant="caption" color={colors.mutedForeground}>
-            {t(status.cadence === 'essential' ? 'mapsNav.cadence.essentialHint' : 'mapsNav.cadence.frequentHint')}
-          </AppText>
-        </View>
-        <Button label={t('mapsNav.testButton')} icon="send" loading={busy} disabled={!connected} onPress={() => void sendTest()} />
+        <Button
+          label={t('mapsNav.testButton')}
+          variant="primary"
+          icon="send"
+          loading={busy === 'test'}
+          disabled={!connected || busy !== null}
+          onPress={() =>
+            void runAction('test', () => HuaweiWear.testMapsNavAlert(previewDir), t('mapsNav.testSent'), t('mapsNav.testNotConnected'))
+          }
+        />
+        {canRestore && (status.displayMode !== 'notification' || status.hasSavedWatchface) ? (
+          <Button
+            label={t('mapsNav.restoreButton')}
+            variant="secondary"
+            icon="refresh"
+            loading={busy === 'restore'}
+            disabled={!connected || busy !== null}
+            onPress={() =>
+              void runAction('restore', () => HuaweiWear.restoreMapsNavWatchface(), t('mapsNav.restoreDone'), t('mapsNav.testNotConnected'))
+            }
+          />
+        ) : null}
         {!connected ? <Notice>{t('mapsNav.connectFirst')}</Notice> : null}
         {note ? <Notice>{note}</Notice> : null}
         {error ? <Notice tone="danger">{error}</Notice> : null}
+        <MapsNavControls
+          displayMode={status.displayMode}
+          style={status.style}
+          cadence={status.cadence}
+          onDisplayMode={(displayMode) => void save({ ...cfg, displayMode })}
+          onStyle={(style) => void save({ ...cfg, style })}
+          onCadence={(cadence) => void save({ ...cfg, cadence })}
+        />
         <Details>{t('mapsNav.details')}</Details>
       </Section>
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  field: { gap: spacing.xs },
-});

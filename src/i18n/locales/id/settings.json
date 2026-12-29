@@ -959,12 +959,21 @@
   "mapsNav": {
     "title": "Navigasi Google Maps",
     "rowTitle": "Navigasi Google Maps",
-    "rowSubtitle": "Petunjuk belok ala Nothing dot-matrix untuk Huawei Band",
-    "intro": "Membaca notifikasi navigasi aktif dari Google Maps lalu mengirim panah belok, jarak, dan nama jalan langsung ke Band lewat Bluetooth — tanpa Huawei Health dan tanpa perlu GPS di Band.",
+    "rowSubtitle": "HUD layar penuh ala Nothing dot-matrix & notifikasi untuk Huawei Band",
+    "intro": "Membaca notifikasi navigasi aktif dari Google Maps lalu menampilkan HUD belokan layar penuh ala Nothing (lewat Photo Watch Face) dan/atau notifikasi getar langsung ke Band lewat Bluetooth — tanpa Huawei Health dan tanpa GPS di Band.",
     "enable": "Teruskan petunjuk Google Maps",
     "enableHint": "Tetap jalan walau notifikasi chat biasa dimatikan",
-    "previewTitle": "Pratinjau layar Band 10",
-    "styleLabel": "Gaya panah di Band",
+    "previewTitle": "Pratinjau & tes Band 10",
+    "displayModeLabel": "Mode tampilan di Band",
+    "displayModes": {
+      "both": "Penuh + Getar",
+      "fullscreen": "Layar penuh",
+      "notification": "Notifikasi",
+      "bothHint": "Menampilkan HUD Nothing 9×9 layar penuh di Photo Watch Face sekaligus notifikasi singkat 5×5 untuk getaran di setiap belokan.",
+      "fullscreenHint": "Mengisi 100% layar Band 10 dengan HUD Nothing dot-matrix presisi (tanpa getaran notifikasi); otomatis kembali ke watchface asal saat navigasi selesai.",
+      "notificationHint": "Hanya mengirim notifikasi 5×5 ringkas via BLE. Paling cepat dan tidak menyentuh watchface."
+    },
+    "styleLabel": "Gaya panah notifikasi",
     "styles": {
       "nothing": "Nothing",
       "block": "Blok",
@@ -989,12 +998,14 @@
       "arrive": "Tujuan"
     },
     "testButton": "Tes kirim ke Band",
-    "testSent": "Contoh petunjuk terkirim ke Band. Cek tampilan panahnya di layar Band kamu.",
-    "testNotConnected": "Band belum tersambung atau tidak mendukung notifikasi.",
+    "restoreButton": "Kembalikan tampilan jam asal",
+    "testSent": "Contoh petunjuk terkirim ke Band. Cek tampilannya di layar Band kamu.",
+    "restoreDone": "Foto HUD dibersihkan dan tampilan jam asal dikembalikan.",
+    "testNotConnected": "Band belum tersambung atau tidak mendukung fitur ini.",
     "connectFirst": "Sambungkan Band dulu untuk mengetes tampilan langsung di pergelangan tangan.",
     "needsNewerBuild": "Fitur navigasi Google Maps membutuhkan build Android JoyoFit yang lebih baru.",
     "iosUnavailable": "iOS tidak mengizinkan aplikasi membaca notifikasi Google Maps dari aplikasi lain, jadi fitur ini hanya tersedia di Android.",
-    "details": "Gaya Nothing memakai grid titik lingkaran 6×7 (●/○) tanpa spasi awal supaya tidak bergeser di layar Huawei Band 10 (194×368). JoyoFit otomatis menghapus kartu belokan lama saat belokan baru muncul dan saat navigasi selesai (pada perangkat yang mendukung hapus notifikasi satuan). Semua proses berjalan lokal di ponsel; data rute tidak dikirim ke internet."
+    "details": "Mode Layar Penuh menggambar HUD dot-matrix Nothing 9×9 piksel-presisi seukuran layar Band (194×368 pada Band 10) lalu mengirimnya ke Gallery / Photo Watch Face tanpa menghapus foto pribadi kamu, dan otomatis mengembalikan watchface asal saat Google Maps ditutup. Mode Notifikasi memakai grid ringkas 5×5 (●/○) tanpa spasi awal agar tidak turun baris. Semua proses berjalan lokal di ponsel."
   },
   "quickReplies": {
     "title": "Balasan cepat",

@@ -89,14 +89,23 @@ internal class WearSettings(context: Context) {
   var mapsNavConfig: MapsNavConfig
     get() = MapsNavConfig(
       enabled = prefs.getBoolean(KEY_MAPS_NAV_ENABLED, false),
+      displayMode = MapsNavDisplayMode.fromWire(prefs.getString(KEY_MAPS_NAV_DISPLAY_MODE, null)) ?: MapsNavDisplayMode.BOTH,
       style = MapsNavStyle.fromWire(prefs.getString(KEY_MAPS_NAV_STYLE, null)) ?: MapsNavStyle.NOTHING,
       cadence = MapsNavCadence.fromWire(prefs.getString(KEY_MAPS_NAV_CADENCE, null)) ?: MapsNavCadence.ESSENTIAL,
     )
     set(value) = prefs.edit()
       .putBoolean(KEY_MAPS_NAV_ENABLED, value.enabled)
+      .putString(KEY_MAPS_NAV_DISPLAY_MODE, value.displayMode.wire)
       .putString(KEY_MAPS_NAV_STYLE, value.style.wire)
       .putString(KEY_MAPS_NAV_CADENCE, value.cadence.wire)
       .apply()
+
+  /** Watchface id active before MapsNav switched to the Photo Watch Face HUD, so it can be restored after navigation. */
+  var mapsNavPreviousFaceId: String?
+    get() = prefs.getString(KEY_MAPS_NAV_PREV_FACE, null)?.takeIf { it.isNotBlank() }
+    set(value) = prefs.edit().apply {
+      if (value.isNullOrBlank()) remove(KEY_MAPS_NAV_PREV_FACE) else putString(KEY_MAPS_NAV_PREV_FACE, value)
+    }.apply()
 
   /** The once-a-day morning summary notification (off by default). */
   var morningSummaryEnabled: Boolean
@@ -251,8 +260,10 @@ internal class WearSettings(context: Context) {
     private const val KEY_GB_CAPABILITIES = "gadgetbridge_capabilities"
     private const val KEY_NOTIFICATIONS = "notifications_enabled"
     private const val KEY_MAPS_NAV_ENABLED = "maps_nav_enabled"
+    private const val KEY_MAPS_NAV_DISPLAY_MODE = "maps_nav_display_mode"
     private const val KEY_MAPS_NAV_STYLE = "maps_nav_style"
     private const val KEY_MAPS_NAV_CADENCE = "maps_nav_cadence"
+    private const val KEY_MAPS_NAV_PREV_FACE = "maps_nav_prev_face_id"
     private const val KEY_MORNING_SUMMARY = "morning_summary_enabled"
     private const val KEY_MORNING_SUMMARY_DAY = "morning_summary_day"
     private const val KEY_APPS_ON = "notification_apps_on"
